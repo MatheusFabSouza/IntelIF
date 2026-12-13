@@ -13,7 +13,7 @@
 
     <section class="subject-detail-header" aria-labelledby="subject-title">
       <div class="subject-identity">
-        <span class="subject-detail-swatch" style="background-color: {{ materia.cor }};" aria-hidden="true">{% if materia.icone_imagem %}<img src="{{ materia.icone_imagem.url }}" alt="">{% elif materia.icone %}<i class="{{ materia.icone_css_class }}"></i>{% endif %}</span>
+        <span class="subject-detail-swatch" data-color="{{ materia.cor }}" style="background-color: {{ materia.cor }};" aria-hidden="true">{% if materia.icone_imagem %}<img src="{{ materia.icone_imagem.url }}" alt="">{% elif materia.icone %}<i class="{{ materia.icone_css_class }}"></i>{% endif %}</span>
         <div><h2 id="subject-title">{{ materia.descricao }}</h2><p>{% for professor in materia.professores.all %}{{ professor.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Professor não informado{% endfor %}</p><p id="subjectPersonalDescription" class="subject-personal-description" {% if not materia.descricao_pessoal %}hidden{% endif %}>{{ materia.descricao_pessoal }}</p></div>
       </div>
       <div class="subject-detail-controls">
@@ -248,24 +248,56 @@ document.addEventListener('DOMContentLoaded', () => {
     label.replaceChildren(count, document.createTextNode(` conteúdo${value === 1 ? '' : 's'} · Criado em ${createdText}`));
   }
 
+  /* ---------- Seletor de cor da matéria ---------- */
+  const customColorInput = document.getElementById('customMateriaColor');
+  const customColorLabel = customColorInput.closest('.materia-custom-color');
+  const materiaColorValue = document.getElementById('materiaColorValue');
+  const subjectSwatch = document.querySelector('.subject-detail-swatch');
+
+  // Única fonte da verdade: atualiza hidden, input de cor, radios, bolinha "+" e contornos.
+  function syncMateriaColorSelection(color) {
+    const colorValue = color.toUpperCase();
+    materiaColorValue.value = colorValue;
+    customColorInput.value = colorValue;
+
+    let presetSelected = false;
+    editMateriaForm.querySelectorAll('[data-materia-color]').forEach((input) => {
+      const selected = input.value.toUpperCase() === colorValue;
+      input.checked = selected;
+      input.closest('.materia-color-option').classList.toggle('is-selected', selected);
+      if (selected) presetSelected = true;
+    });
+
+    // O botão personalizado acompanha a cor atual e ganha contorno se não for uma predefinida.
+    customColorLabel.style.setProperty('--custom-color', colorValue);
+    customColorLabel.classList.toggle('is-selected', !presetSelected);
+  }
+
+  editMateriaForm.querySelectorAll('[data-materia-color]').forEach((input) => {
+    input.addEventListener('change', () => syncMateriaColorSelection(input.value));
+  });
+  customColorInput.addEventListener('input', (event) => syncMateriaColorSelection(event.target.value));
+
+  // Estado inicial
+  syncMateriaColorSelection(materiaColorValue.value);
+
+  // Abrir o modal de edição da matéria
   document.addEventListener('click', (event) => {
     if (event.target.closest('[data-open-edit-materia]')) {
+      // Cor salva atualmente (atualizada via AJAX após cada salvamento)
+      const savedColor = subjectSwatch.dataset.color;
       editMateriaForm.reset();
       editMateriaForm.querySelector('.modal-error').hidden = true;
-      document.getElementById('materiaColorValue').value = '{{ materia.cor }}';
+
+      syncMateriaColorSelection(savedColor);
+
       document.getElementById('clearMateriaIconImage').value = '0';
       restoreMateriaImageState();
+
       openModal(editMateriaModal);
     }
   });
-  editMateriaForm.querySelectorAll('[data-materia-color]').forEach((input) => input.addEventListener('change', () => {
-    document.getElementById('materiaColorValue').value = input.value;
-    document.getElementById('customMateriaColor').value = input.value;
-  }));
-  document.getElementById('customMateriaColor').addEventListener('input', (event) => {
-    document.getElementById('materiaColorValue').value = event.target.value.toUpperCase();
-    editMateriaForm.querySelectorAll('[data-materia-color]').forEach((input) => { input.checked = input.value.toUpperCase() === event.target.value.toUpperCase(); });
-  });
+
   function restoreMateriaImageState() {
     const imageState = document.getElementById('materiaImageState');
     const hasSavedImage = imageState.dataset.hasSavedImage === 'true';
@@ -297,22 +329,24 @@ document.addEventListener('DOMContentLoaded', () => {
   editMateriaForm.addEventListener('submit', (event) => {
     event.preventDefault();
     ajaxSubmit(editMateriaForm, (result) => {
-      const swatch = document.querySelector('.subject-detail-swatch');
-      swatch.style.backgroundColor = result.cor;
-      swatch.replaceChildren();
+      subjectSwatch.style.backgroundColor = result.cor;
+      subjectSwatch.dataset.color = result.cor;
+      subjectSwatch.replaceChildren();
       if (result.icone_imagem_url) {
         const image = document.createElement('img');
         image.src = result.icone_imagem_url;
         image.alt = '';
-        swatch.append(image);
+        subjectSwatch.append(image);
       } else if (result.icone) {
         const icon = document.createElement('i');
         icon.className = result.icone;
-        swatch.append(icon);
+        subjectSwatch.append(icon);
       }
       const description = document.getElementById('subjectPersonalDescription');
       description.textContent = result.descricao_pessoal;
       description.hidden = !result.descricao_pessoal;
+      // O ajaxSubmit chama form.reset() antes deste callback, então reaplicamos a cor salva.
+      syncMateriaColorSelection(result.cor);
     });
   });
   contentForm.querySelectorAll('[name="tipo"]').forEach((input) => input.addEventListener('change', updateContentType));
@@ -431,10 +465,3 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 {% endblock %}
-
-
-
-
-
-
-
