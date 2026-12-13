@@ -92,11 +92,22 @@
 
       {% for materia in materias %}
         <div class="subject-row">
-          <span class="subject-color"></span>
+          <span class="subject-color" style="background-color: {{ materia.cor }};">
+            {% if materia.icone_imagem %}
+              <img src="{{ materia.icone_imagem.url }}" alt="">
+            {% elif materia.icone %}
+              <i class="{{ materia.icone_css_class }}" aria-hidden="true"></i>
+            {% endif %}
+          </span>
+
           <div>
             <div class="subject-name">{{ materia.descricao }}</div>
             <div class="subject-prof">
-              {% for professor in materia.professores.all %}{{ professor.nome }}{% if not forloop.last %}, {% endif %}{% empty %}Professor não informado{% endfor %}
+              {% for professor in materia.professores.all %}
+                {{ professor.nome }}{% if not forloop.last %}, {% endif %}
+              {% empty %}
+                Professor não informado
+              {% endfor %}
             </div>
           </div>
         </div>

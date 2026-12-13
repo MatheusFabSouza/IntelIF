@@ -19,7 +19,14 @@
 .subject-edit-button:hover { background: rgba(9,155,99,.08); }
 .subject-personal-description { margin-top: 8px !important; color: #555 !important; font-size: .9rem !important; }
 .subject-detail-swatch { display: grid; place-items: center; overflow: hidden; color: #fff; }
-.subject-detail-swatch img { box-sizing: border-box; width: 100%; height: 100%; padding: 9px; object-fit: contain; }
+.subject-detail-swatch img {
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
 .subject-detail-swatch i { font-size: 1.65rem; }
 .subject-content-tabs { display: flex; gap: 0; margin-bottom: 22px; border-bottom: 2px solid #dedede; }
 .subject-content-tabs a, .subject-content-tabs span { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; color: #111827; font-size: .88rem; font-weight: 700; text-decoration: none; }
@@ -118,12 +125,63 @@
 .materia-locked-fields input { width: 100%; min-width: 0; height: 44px; padding: 0 12px; border: 1px solid #d9d9d9; border-radius: 7px; background: #f4f4f5; color: #888; font: inherit; font-weight: 400; }
 .materia-color-picker, .materia-icon-picker { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 0; padding: 0; border: 0; }
 .materia-color-picker legend, .materia-icon-picker legend { width: 100%; margin: 0 0 2px; color: #171717; font-size: .82rem; font-weight: 600; }
-.materia-color-option { position: relative; display: grid; width: 32px; height: 32px; place-items: center; cursor: pointer; }
-.materia-color-option input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.materia-color-option > span:first-of-type { width: 25px; height: 25px; border-radius: 50%; }
-.materia-color-option input:checked + span { outline: 2px solid #fff; box-shadow: 0 0 0 2px var(--subject-green); }
-.materia-custom-color { position: relative; display: grid; width: 30px; height: 30px; place-items: center; border-radius: 50%; background: #aaa; color: #111; cursor: pointer; }
+
+/* Cores predefinidas */
+.materia-color-option {
+  position: relative;
+  display: grid;
+  width: 34px;
+  height: 34px;
+  place-items: center;
+  cursor: pointer;
+}
+.materia-color-option input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.materia-color-option > span:first-of-type {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  transition: box-shadow .15s ease;
+}
+/* Indicador da cor selecionada: 3px de espaço branco + 2px de contorno verde */
+.materia-color-option.is-selected > span:first-of-type,
+.materia-color-option input:checked + span {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--subject-green) !important;
+}
+.materia-color-option input:focus-visible + span {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px #222 !important;
+}
+
+/* Cor personalizada: assume a cor escolhida pela pessoa */
+.materia-custom-color {
+  position: relative;
+  display: grid;
+  width: 26px;
+  height: 26px;
+  margin: 4px;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--custom-color, #aaa);
+  color: #fff;
+  cursor: pointer;
+  transition: box-shadow .15s ease;
+}
+.materia-custom-color.is-selected {
+  box-shadow: 0 0 0 3px #fff, 0 0 0 5px var(--subject-green) !important;
+}
+.materia-custom-color i {
+  position: relative;
+  z-index: 1;
+  font-size: .8rem;
+  pointer-events: none;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .5);
+}
 .materia-custom-color input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+
 .materia-icon-picker { gap: 8px; }
 .materia-icon-picker > p { width: 100%; margin: -8px 0 4px; color: #666; font-size: .76rem; }
 .materia-icon-options { display: grid; width: min(100%, 324px); grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
