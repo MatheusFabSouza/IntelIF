@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>403 - Acesso negado</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cor-fundo: #f8fafc;
+            --cor-texto-principal: #1e293b;
+            --cor-texto-secundario: #64748b;
+            --cor-destaque: #16a34a;
+            --cor-destaque-hover: #15803d;
+            --cor-botao-texto: #ffffff;
+        }
+
+        /* RESET BÁSICO */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--cor-fundo);
+            color: var(--cor-texto-principal);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .container {
+            max-width: 500px;
+            width: 100%;
+        }
+
+        .erro-codigo {
+            font-size: 7rem;
+            font-weight: 800;
+            color: var(--cor-destaque);
+            line-height: 1;
+            margin-bottom: 16px;
+            letter-spacing: -2px;
+        }
+
+        .erro-titulo {
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 12px;
+        }
+
+        .erro-descricao {
+            font-size: 1rem;
+            color: var(--cor-texto-secundario);
+            line-height: 1.6;
+            margin-bottom: 32px;
+        }
+
+        .botoes {
+            display: flex;
+            gap: 12px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            display: inline-block;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 600;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: background-color 0.2s ease, transform 0.1s ease;
+            cursor: pointer;
+        }
+
+        .btn-primario {
+            background-color: var(--cor-destaque);
+            color: var(--cor-botao-texto);
+        }
+
+        .btn-primario:hover {
+            background-color: var(--cor-destaque-hover);
+        }
+
+        .btn-secundario {
+            background-color: transparent;
+            color: var(--cor-texto-principal);
+            border: 1px solid #cbd5e1;
+        }
+
+        .btn-secundario:hover {
+            background-color: #e2e8f0;
+        }
+
+        /* RESPONSIVIDADE PARA CELULARES */
+        @media (max-width: 480px) {
+            .erro-codigo {
+                font-size: 5.5rem;
+            }
+
+            .erro-titulo {
+                font-size: 1.5rem;
+            }
+
+            .btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <!-- Código do erro -->
+        <div class="erro-codigo">403</div>
+
+        <!-- Título principal -->
+        <h1 class="erro-titulo">Acesso negado</h1>
+
+        <!-- Mensagem explicativa -->
+        <p class="erro-descricao">
+            Ops! Você não tem permissão para acessar esta página.
+            Verifique se está utilizando a conta correta ou se possui
+            as permissões necessárias para continuar.
+        </p>
+
+        <!-- Botões de ação -->
+        <div class="botoes">
+
+            <a href="/" class="btn btn-primario">
+                Voltar para o início
+            </a>
+
+            <a href="javascript:history.back()" class="btn btn-secundario">
+                Página anterior
+            </a>
+
+        </div>
+
+    </main>
+
+</body>
+</html>
