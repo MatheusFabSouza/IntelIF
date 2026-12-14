@@ -37,7 +37,17 @@
 
       {% for atividade in proximas_atividades %}
         {% if atividade.link %}<a class="activity-row" href="{{ atividade.link }}" target="_blank" rel="noopener noreferrer">{% else %}<div class="activity-row">{% endif %}
-          <span class="activity-swatch {{ atividade.classe }}"></span>
+          <span class="activity-swatch {{ atividade.classe }}">
+            {% if atividade.origem == 'Classroom' %}
+              <i class="fa-brands fa-google"></i>
+            {% elif atividade.subtitulo == 'Prova' %}
+              <i class="fa-solid fa-file-pen"></i>
+            {% elif atividade.subtitulo == 'Trabalho' %}
+              <i class="fa-solid fa-briefcase"></i>
+            {% else %}
+              <i class="fa-solid fa-calendar-days"></i>
+            {% endif %}
+          </span>
           <div class="activity-content">
             <div class="activity-title">{{ atividade.titulo }}</div>
             <div class="activity-sub">{{ atividade.subtitulo }} · {{ atividade.origem }}</div>
@@ -91,7 +101,7 @@
       </div>
 
       {% for materia in materias %}
-        <div class="subject-row">
+        <a href="{% url 'materias:detalhes_materia' id=materia.id %}" class="subject-row subject-link">
           <span class="subject-color" style="background-color: {{ materia.cor }};">
             {% if materia.icone_imagem %}
               <img src="{{ materia.icone_imagem.url }}" alt="">
@@ -110,7 +120,7 @@
               {% endfor %}
             </div>
           </div>
-        </div>
+        </a>
       {% empty %}
         <div class="empty-state">
           <i class="fa-solid fa-book-open"></i>
