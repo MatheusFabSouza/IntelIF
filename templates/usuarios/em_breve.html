@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Módulo em desenvolvimento | IntelIF</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --cor-fundo: #f8fafc;
+            --cor-texto: #1e293b;
+            --cor-secundaria: #64748b;
+            --cor-destaque: #16a34a;
+            --cor-borda: #e2e8f0;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--cor-fundo);
+            color: var(--cor-texto);
+
+            min-height: 100vh;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            padding: 24px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 520px;
+            text-align: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            margin-bottom: 45px;
+        }
+
+        .logo span {
+            color: var(--cor-destaque);
+        }
+
+        .ilustracao {
+            width: 150px;
+            height: 150px;
+
+            margin: 0 auto 30px;
+
+            background: #dcfce7;
+            border-radius: 40px;
+
+            display: flex;
+            align-items: center;
+            justify-content: center;
+
+            font-size: 76px;
+
+            transform: rotate(-5deg);
+        }
+
+        .etiqueta {
+            display: inline-block;
+
+            padding: 8px 14px;
+
+            background: #dcfce7;
+            color: #15803d;
+
+            border-radius: 30px;
+
+            font-size: 0.8rem;
+            font-weight: 700;
+
+            margin-bottom: 18px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+
+            margin-bottom: 15px;
+        }
+
+        h1 span {
+            color: var(--cor-destaque);
+        }
+
+        .descricao {
+            color: var(--cor-secundaria);
+            font-size: 1rem;
+            line-height: 1.7;
+
+            margin-bottom: 30px;
+        }
+
+        .modulo {
+            display: inline-block;
+
+            padding: 12px 20px;
+
+            background: white;
+            border: 1px solid var(--cor-borda);
+            border-radius: 10px;
+
+            font-weight: 700;
+            color: var(--cor-texto);
+
+            margin-bottom: 30px;
+        }
+
+        .btn {
+            display: inline-block;
+
+            padding: 13px 28px;
+
+            background: var(--cor-destaque);
+            color: white;
+
+            text-decoration: none;
+            font-weight: 600;
+
+            border-radius: 9px;
+
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: #15803d;
+            transform: translateY(-2px);
+        }
+
+        .rodape {
+            margin-top: 55px;
+
+            color: #94a3b8;
+            font-size: 0.8rem;
+        }
+
+        @media (max-width: 480px) {
+            h1 {
+                font-size: 1.7rem;
+            }
+
+            .ilustracao {
+                width: 125px;
+                height: 125px;
+                font-size: 62px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <main class="container">
+
+        <div class="logo">
+            Intel<span>IF</span>
+        </div>
+
+        <div class="ilustracao">
+            🚧
+        </div>
+
+        <span class="etiqueta">
+            EM DESENVOLVIMENTO
+        </span>
+
+        <h1>
+            Estamos preparando <span>novidades!</span>
+        </h1>
+
+        <p class="descricao">
+            Olá, {{ usuario.nome }}! O módulo destinado ao seu vínculo
+            institucional ainda está em desenvolvimento.
+            Estamos trabalhando para disponibilizá-lo em breve.
+        </p>
+
+        <div class="modulo">
+            Módulo: {{ modulo }}
+        </div>
+
+        <br>
+
+        <a href="{% url 'usuarios:logout' %}" class="btn">
+            Sair da conta
+        </a>
+
+        <div class="rodape">
+            IntelIF · Organização acadêmica simplificada
+        </div>
+
+    </main>
+
+</body>
+</html>

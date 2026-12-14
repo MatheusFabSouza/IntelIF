@@ -68,8 +68,14 @@ def callback(request):
     sincronizar_materias(usuario, token)
 
     request.session["usuario_id"] = str(usuario.id)
+    
+    # Alunos continuam normalmente no IntelIF.
+    if usuario.tipo_usuario == "Aluno":
+        sincronizar_materias(usuario, token)
+        return redirect("home")
 
-    return redirect("/")
+    # Outros vínculos são direcionados para a página de aviso.
+    return redirect("usuarios:em_breve")
 
 
 def logout(request):
@@ -150,4 +156,22 @@ def perfil(request):
         "usuario": usuario,
         "foto_form": foto_form,
         "classroom_conectado": bool(request.session.get("google_token")),
+    })
+
+def em_breve(request):
+    usuario_id = request.session.get("usuario_id")
+
+    if not usuario_id:
+        return redirect("usuarios:login")
+
+    usuario = Usuario.objects.get(id=usuario_id)
+
+    if usuario.tipo_usuario == "Aluno":
+        return redirect("home")
+
+    modulo = usuario.categoria or usuario.tipo_usuario
+
+    return render(request, "usuarios/em_breve.html", {
+        "usuario": usuario,
+        "modulo": modulo,
     })
