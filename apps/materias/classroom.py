@@ -1,4 +1,6 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone as dt_timezone
+
+from django.utils import timezone
 
 from apps.materias.models import AtividadeClassroom
 from apps.usuarios.google import obter_turmas, obter_atividades
@@ -6,7 +8,7 @@ from apps.usuarios.google import obter_turmas, obter_atividades
 
 def sincronizar_atividades_classroom(usuario, token, completa=False):
 
-    agora = datetime.now()
+    agora = timezone.now()
 
     limite_passado = agora - timedelta(days=30)
 
@@ -39,19 +41,28 @@ def sincronizar_atividades_classroom(usuario, token, completa=False):
             mes = due_date["month"]
             dia = due_date["day"]
 
-            due_time = atividade.get("dueTime", {})
+            due_time = atividade.get("dueTime")
 
-            hora = due_time.get("hours", 23)
-            minuto = due_time.get("minutes", 59)
-            segundo = due_time.get("seconds", 0)
+            if due_time:
+                hora = due_time.get("hours", 0)
+                minuto = due_time.get("minutes", 0)
+                segundo = due_time.get("seconds", 0)
+            else:
+                # O Google Classroom assume 23:59 UTC
+                # quando não existe horário de entrega informado.
+                hora = 23
+                minuto = 59
+                segundo = 0
 
+            # O Google Classroom fornece os horários em UTC.
             data_entrega = datetime(
                 ano,
                 mes,
                 dia,
                 hora,
                 minuto,
-                segundo
+                segundo,
+                tzinfo=dt_timezone.utc
             )
 
             # Na sincronização rápida, ignora atividades com mais de 30 dias.

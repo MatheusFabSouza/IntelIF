@@ -15,3 +15,19 @@
 .fc .fc-event { border-radius: 5px; padding: 1px 3px; cursor: pointer; }
 .evento-tooltip { position: absolute; z-index: 1080; background: #111827; color: #fff; padding: 9px 11px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.18); max-width: 270px; font-size: .76rem; pointer-events: none; }
 @media (max-width: 767.98px) { .calendar-header { align-items: stretch; flex-direction: column; } .calendar-panel { padding: 12px; overflow-x: auto; } #calendar { min-width: 720px; } }
+/* Impede que títulos de eventos ultrapassem os limites */
+.fc .fc-daygrid-event {
+    overflow: hidden;
+    min-width: 0;
+}
+
+.fc .fc-daygrid-event .fc-event-title {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    min-width: 0;
+}
+
+.fc .fc-daygrid-event .fc-event-time {
+    flex-shrink: 0;
+}

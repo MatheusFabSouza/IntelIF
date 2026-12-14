@@ -55,6 +55,13 @@ document.addEventListener('DOMContentLoaded', function () {
 
   const calendar = new FullCalendar.Calendar(calendarEl, {
     initialView: 'dayGridMonth',
+    defaultTimedEventDuration: '00:01:00',
+    // Sempre exibir horas e minutos.
+    eventTimeFormat: {
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false
+    },
     locale: 'pt-br',
     height: 'auto',
     buttonText: { today: 'hoje', month: 'mês', week: 'semana', day: 'dia' },
