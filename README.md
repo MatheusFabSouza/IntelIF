@@ -24,7 +24,13 @@ Este projeto foi idealizado como parte de um trabalho acadêmico, com foco em cr
 - JavaScript
 - Bootstrap
 
-## Rodando
+## Documentação
+
+[Página de documentação](https://matheusfabsouza.github.io/IntelIF/) - página inicial da documentação do projeto.
+[Manual do Usuário](https://matheusfabsouza.github.io/IntelIF/manual_usuario.html) - orientações para utilizar o sistema.
+[Manual Técnico](https://matheusfabsouza.github.io/IntelIF/manual_tecnico.html) - orientações para instalação, configuração e informações sobre a estrutura do projeto.
+
+## Como Executar o Projeto
 Siga as instruções abaixo para configurar o ambiente do projeto após clonar o repositório.
 
 ### 1. Criando e Ativando o Ambiente Virtual
@@ -43,28 +49,21 @@ pip install -r requirements.txt
 python manage.py migrate  
 ```
 
-### 4. Criando um Superusuário
-```bash
-python manage.py createsuperuser  
-```
-
-Siga as instruções e defina um nome de usuário, e-mail e senha.
-
-### 5. Executando o Servidor
+### 4. Executando o Servidor
 
 ```bash
 python manage.py runserver  
 ```
 
-### 6. Acessando o Django Admin
+### 5. Acessando o Sistema
 
 Abra o navegador e acesse:
 
 ```
-http://127.0.0.1:8000/admin/
-```
+http://127.0.0.1:8000
 
-Faça login com o superusuário criado anteriormente.
+```
+Login com a conta do suap.
 
 ## Integrantes
 
