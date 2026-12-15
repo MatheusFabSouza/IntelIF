@@ -1,0 +1,1291 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Manual técnico do IntelIF — arquitetura, configuração, instalação, integrações e implantação.">
+<meta name="theme-color" content="#0ca45b">
+<title>Manual Técnico | IntelIF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+    :root{--green:#0ca45b;--green-dark:#087d49;--green-soft:#eaf8f0;--ink:#202a35;--muted:#687481;--line:#e6e9ed;--page:#f5f7f8;--sidebar:286px}
+    *{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:86px}
+    body{margin:0;background:var(--page);color:var(--ink);font-family:Inter,Arial,sans-serif}
+    .topbar{height:64px;position:sticky;top:0;z-index:30;display:flex;align-items:center;justify-content:space-between;padding:0 34px;background:#fff;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:10px;color:var(--green-dark);font-weight:800;letter-spacing:-.4px}
+    .brand-mark{width:29px;height:29px;border-radius:9px;display:grid;place-items:center;color:#fff;background:var(--green);font-size:15px}
+    .top-label{color:var(--muted);font-size:11px;font-weight:700;letter-spacing:.7px}
+    .layout{display:grid;grid-template-columns:var(--sidebar) minmax(0,1fr);max-width:1600px;margin:0 auto}
+    .sidebar{position:sticky;top:64px;height:calc(100vh - 64px);overflow:auto;padding:27px 16px;background:#fff;border-right:1px solid var(--line)}
+    .side-title{margin:0 10px 14px;color:#9aa3ad;font-size:10px;font-weight:800;letter-spacing:1.2px;text-transform:uppercase}
+    .toc{display:flex;flex-direction:column;gap:3px}
+    .toc a{color:#596572;text-decoration:none;font-size:11px;line-height:1.45;padding:7px 10px;border-radius:7px;transition:.15s}
+    .toc a:hover{background:var(--green-soft);color:var(--green-dark)}
+    .toc-h3{margin-left:10px;font-size:10.5px!important;color:#77828d!important}
+    main{min-width:0;padding:42px clamp(18px,4vw,68px) 80px}
+    .document{max-width:980px;margin:0 auto;background:#fff;border:1px solid var(--line);border-radius:13px;padding:clamp(25px,4vw,58px);box-shadow:0 5px 22px rgba(22,35,48,.035)}
+    .document>h1:first-child{margin:0 0 28px;padding-bottom:22px;border-bottom:1px solid var(--line);color:#17232d;font-size:clamp(27px,3vw,36px);letter-spacing:-1.2px}
+    h2{margin:48px 0 18px;padding-bottom:11px;border-bottom:1px solid var(--line);color:var(--green-dark);font-size:23px;letter-spacing:-.55px}
+    h3{margin:30px 0 12px;color:#263541;font-size:17px}
+    h4{margin:22px 0 9px;font-size:15px}
+    p,li{color:#46525e;font-size:14px;line-height:1.8}p{margin:12px 0}li{padding-left:3px;margin:4px 0}ul,ol{padding-left:23px}
+    a{color:var(--green-dark);overflow-wrap:anywhere}strong{color:#263541}
+    blockquote{margin:20px 0;padding:13px 18px;border-left:3px solid var(--green);border-radius:0 7px 7px 0;background:var(--green-soft)}
+    blockquote p{margin:4px 0}
+    table{width:100%;border-collapse:collapse;margin:20px 0 26px;font-size:13px;display:block;overflow-x:auto}
+    th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top;min-width:115px}
+    th{background:#f5f8f6;color:#263541;font-weight:700}td{color:#4d5965;line-height:1.65}
+    code{padding:2px 5px;border-radius:4px;background:#f1f4f5;color:#b33a58;font-family:Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+    pre{padding:17px 18px;border-radius:9px;background:#18232b;color:#e7f0ed;overflow:auto;line-height:1.65;border:1px solid #263743}
+    pre code{padding:0;color:inherit;background:none;white-space:pre;font-size:12.5px}
+    hr{margin:35px 0;border:0;border-top:1px solid var(--line)}
+    .document img{display:block;max-width:100%;height:auto;margin:18px auto 8px;border:1px solid var(--line);border-radius:8px}
+    .footer-note{margin:22px auto 0;max-width:980px;text-align:center;color:#8a949e;font-size:11px}
+    .menu-button{display:none;border:1px solid var(--line);background:#fff;border-radius:7px;padding:7px 10px;color:#34414d;cursor:pointer}
+    @media(max-width:900px){.layout{grid-template-columns:1fr}.sidebar{display:none;position:fixed;z-index:25;top:64px;left:0;width:min(88vw,330px);box-shadow:10px 12px 30px rgba(0,0,0,.12)}.sidebar.open{display:block}.menu-button{display:block}.topbar{padding:0 16px}main{padding:22px 12px 50px}.document{padding:25px 20px;border-radius:9px}}
+    @media print{.topbar,.sidebar,.footer-note{display:none!important}.layout{display:block}.document{max-width:none;border:0;box-shadow:none;padding:0}main{padding:0}body{background:#fff}h2{break-after:avoid}pre,table,blockquote{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="menu-button" id="menuButton" aria-label="Abrir sumário" aria-expanded="false">☰</button>
+    <div class="brand"><span class="brand-mark">I</span><span>IntelIF</span></div>
+  </div>
+  <div class="top-label">MANUAL TÉCNICO</div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-title">Neste manual</p>
+    <nav class="toc" aria-label="Sumário"><a class="toc-h2" href="#visao-geral">Visão geral</a>
+<a class="toc-h2" href="#requisitos">Requisitos</a>
+<a class="toc-h3" href="#requisitos-de-ambiente">Requisitos de ambiente</a>
+<a class="toc-h3" href="#dependencias-principais">Dependências principais</a>
+<a class="toc-h2" href="#obtendo-o-codigo-fonte">Obtendo o código-fonte</a>
+<a class="toc-h3" href="#opcao-1-clonando-o-repositorio-com-git">Opção 1 — Clonando o repositório com Git</a>
+<a class="toc-h3" href="#opcao-2-baixando-o-zip-pelo-github">Opção 2 — Baixando o ZIP pelo GitHub</a>
+<a class="toc-h2" href="#instalacao-local">Instalação local</a>
+<a class="toc-h3" href="#1-abrindo-a-pasta-do-projeto">1. Abrindo a pasta do projeto</a>
+<a class="toc-h3" href="#2-criando-o-ambiente-virtual">2. Criando o ambiente virtual</a>
+<a class="toc-h3" href="#3-ativando-o-ambiente-virtual">3. Ativando o ambiente virtual</a>
+<a class="toc-h3" href="#4-atualizando-o-pip">4. Atualizando o pip</a>
+<a class="toc-h3" href="#5-instalando-as-dependencias">5. Instalando as dependências</a>
+<a class="toc-h3" href="#6-configurando-o-arquivo-env">6. Configurando o arquivo .env</a>
+<a class="toc-h3" href="#7-configurando-o-oauth-do-suap">7. Configurando o OAuth do SUAP</a>
+<a class="toc-h3" href="#8-configurando-o-oauth-do-google-classroom-opcional">8. Configurando o OAuth do Google Classroom (opcional)</a>
+<a class="toc-h3" href="#9-aplicando-as-migracoes">9. Aplicando as migrações</a>
+<a class="toc-h3" href="#10-verificando-a-configuracao">10. Verificando a configuração</a>
+<a class="toc-h3" href="#11-executando-o-servidor-local">11. Executando o servidor local</a>
+<a class="toc-h3" href="#12-acessando-o-sistema">12. Acessando o sistema</a>
+<a class="toc-h3" href="#13-acessando-o-django-admin-opcional">13. Acessando o Django Admin (opcional)</a>
+<a class="toc-h2" href="#configuracao">Configuração</a>
+<a class="toc-h3" href="#variaveis-de-ambiente">Variáveis de ambiente</a>
+<a class="toc-h3" href="#banco-de-dados">Banco de dados</a>
+<a class="toc-h3" href="#arquivos-estaticos-e-arquivos-enviados">Arquivos estáticos e arquivos enviados</a>
+<a class="toc-h2" href="#arquitetura-django">Arquitetura Django</a>
+<a class="toc-h3" href="#aplicacoes-django">Aplicações Django</a>
+<a class="toc-h2" href="#arquitetura-e-fluxo-de-autenticacao">Arquitetura e fluxo de autenticação</a>
+<a class="toc-h3" href="#fluxo-de-autenticacao-via-suap">Fluxo de autenticação via SUAP</a>
+<a class="toc-h3" href="#fluxo-de-integracao-com-o-google-classroom">Fluxo de integração com o Google Classroom</a>
+<a class="toc-h2" href="#modelo-de-dados">Modelo de dados</a>
+<a class="toc-h3" href="#diagrama-de-classes-uml">Diagrama de classes (UML)</a>
+<a class="toc-h3" href="#diagrama-entidade-relacionamento">Diagrama entidade-relacionamento</a>
+<a class="toc-h3" href="#principais-modelos">Principais modelos</a>
+<a class="toc-h3" href="#relacionamentos-principais">Relacionamentos principais</a>
+<a class="toc-h2" href="#integracoes-externas">Integrações externas</a>
+<a class="toc-h3" href="#suap">SUAP</a>
+<a class="toc-h3" href="#google-classroom">Google Classroom</a>
+<a class="toc-h3" href="#tokens-e-sessoes">Tokens e sessões</a>
+<a class="toc-h2" href="#rotas-principais">Rotas principais</a>
+<a class="toc-h3" href="#rotas-de-entrada-e-usuario">Rotas de entrada e usuário</a>
+<a class="toc-h3" href="#rotas-de-materias">Rotas de matérias</a>
+<a class="toc-h3" href="#rotas-de-eventos">Rotas de eventos</a>
+<a class="toc-h3" href="#administracao">Administração</a>
+<a class="toc-h2" href="#autenticacao-propriedade-e-permissoes">Autenticação, propriedade e permissões</a>
+<a class="toc-h2" href="#interface-e-arquivos-estaticos">Interface e arquivos estáticos</a>
+<a class="toc-h2" href="#validacoes-e-limites-de-arquivos">Validações e limites de arquivos</a>
+<a class="toc-h2" href="#implantacao-com-docker-compose">Implantação com Docker Compose</a>
+<a class="toc-h3" href="#1-preparando-o-ambiente">1. Preparando o ambiente</a>
+<a class="toc-h3" href="#2-construindo-e-iniciando-os-servicos">2. Construindo e iniciando os serviços</a>
+<a class="toc-h3" href="#3-o-que-o-conteiner-web-executa">3. O que o contêiner Web executa</a>
+<a class="toc-h3" href="#4-acessando-a-aplicacao">4. Acessando a aplicação</a>
+<a class="toc-h3" href="#5-consultando-os-logs">5. Consultando os logs</a>
+<a class="toc-h3" href="#6-parando-os-servicos">6. Parando os serviços</a>
+<a class="toc-h2" href="#testes-e-verificacao">Testes e verificação</a>
+<a class="toc-h2" href="#problemas-comuns">Problemas comuns</a>
+<a class="toc-h2" href="#limitacoes-conhecidas-no-codigo-analisado">Limitações conhecidas no código analisado</a>
+<a class="toc-h2" href="#referencias-tecnicas-do-projeto">Referências técnicas do projeto</a></nav>
+  </aside>
+  <main>
+    <article class="document"><h1 id="manual-tecnico-intelif">Manual Técnico — IntelIF</h1>
+<h2 id="visao-geral">Visão geral</h2>
+<p>O <strong>IntelIF</strong> é uma aplicação Web desenvolvida para apoiar a organização e o acompanhamento da rotina acadêmica de estudantes do Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN). O sistema centraliza matérias sincronizadas com o SUAP, tópicos, conteúdos pessoais, eventos e atividades importadas do Google Classroom.</p>
+<p>A aplicação foi desenvolvida com Django no back-end e templates Django no front-end. As funcionalidades estão distribuídas em três aplicações principais: <code>usuarios</code>, <code>materias</code> e <code>eventos</code>, além do projeto de configuração <code>config</code>.</p>
+<p>O IntelIF complementa os serviços institucionais. O SUAP é utilizado para autenticação e obtenção de dados acadêmicos; o Google Classroom é uma integração opcional para consulta de turmas e atividades publicadas. A aplicação mantém dados próprios, como personalizações de matérias, tópicos, conteúdos e eventos pessoais.</p>
+<p><strong>Tecnologias utilizadas:</strong></p>
+<ul>
+<li>Python 3.11 (versão utilizada pela imagem Docker).</li>
+<li>Django 5.2.17.</li>
+<li>SQLite para execução local por padrão.</li>
+<li>PostgreSQL 18 na configuração Docker Compose.</li>
+<li>HTML5, CSS3 e JavaScript.</li>
+<li>Bootstrap 5.3.8, carregado por CDN.</li>
+<li>Font Awesome 6.4.2, carregado por CDN.</li>
+<li>Authlib 1.7.2 para OAuth 2.0.</li>
+<li><code>python-dotenv</code> para leitura de variáveis do arquivo <code>.env</code>.</li>
+<li>Gunicorn para servir a aplicação em produção com Docker.</li>
+<li>Nginx como proxy reverso e servidor de arquivos estáticos e de mídia na configuração Docker.</li>
+</ul>
+<blockquote>
+<p><strong>Escopo documentado:</strong> este manual descreve o IntelIF analisado. Funcionalidades que aparecem no planejamento, mas não possuem implementação correspondente, são identificadas como planejadas ou em desenvolvimento.</p>
+</blockquote>
+<h2 id="requisitos">Requisitos</h2>
+<h3 id="requisitos-de-ambiente">Requisitos de ambiente</h3>
+<ul>
+<li>Python 3.11 recomendado para desenvolvimento local, acompanhando a versão utilizada no <code>Dockerfile</code>.</li>
+<li>pip, instalado com o Python.</li>
+<li>Git, caso o repositório seja clonado.</li>
+<li>Navegador atualizado.</li>
+<li>Credenciais de cliente OAuth do SUAP para testar a autenticação institucional.</li>
+<li>Credenciais OAuth do Google, caso a integração com o Classroom seja utilizada.</li>
+<li>SQLite para desenvolvimento local (já incluído na instalação padrão do Python).</li>
+<li>Docker e Docker Compose, caso a execução em contêineres seja desejada.</li>
+</ul>
+<p>As dependências Python estão declaradas em <code>requirements.txt</code>. As dependências adicionais para produção estão em <code>requirements-prod.txt</code>.</p>
+<h3 id="dependencias-principais">Dependências principais</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Pacote</th>
+<th style="text-align:left">Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>Django==5.2.17</code></td>
+<td style="text-align:left">Framework Web, rotas, templates, modelos, sessões e persistência.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Authlib==1.7.2</code></td>
+<td style="text-align:left">Fluxos OAuth 2.0 com SUAP e Google.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>python-dotenv==1.2.3</code></td>
+<td style="text-align:left">Carregamento de variáveis do arquivo <code>.env</code>.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>requests==2.34.2</code></td>
+<td style="text-align:left">Requisições HTTP utilizadas pelas integrações.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>gunicorn</code></td>
+<td style="text-align:left">Servidor WSGI na configuração de produção.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>psycopg[binary]</code></td>
+<td style="text-align:left">Driver PostgreSQL para execução em contêineres.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="obtendo-o-codigo-fonte">Obtendo o código-fonte</h2>
+<h3 id="opcao-1-clonando-o-repositorio-com-git">Opção 1 — Clonando o repositório com Git</h3>
+<p>git clone <a href="https://github.com/MatheusFabSouza/IntelIF">https://github.com/MatheusFabSouza/IntelIF</a><br/>
+cd &lt;pasta do repositório onde voce quer colocar&gt;</p>
+<h3 id="opcao-2-baixando-o-zip-pelo-github">Opção 2 — Baixando o ZIP pelo GitHub</h3>
+<ol>
+<li>Acesse a página do repositório IntelIF no GitHub.</li>
+<li>Clique no botão <strong>Code</strong>.</li>
+<li>Selecione <strong>Download ZIP</strong>.</li>
+<li>Aguarde o download.</li>
+<li>Extraia o arquivo ZIP em uma pasta de sua preferência.</li>
+<li>Abra a pasta extraída no Visual Studio Code.</li>
+<li>Abra um terminal integrado nessa pasta.</li>
+</ol>
+<p>O pacote analisado foi extraído em uma pasta chamada <code>IntelIF-main</code>.</p>
+<h2 id="instalacao-local">Instalação local</h2>
+<p>Os passos abaixo utilizam PowerShell no Windows. Os comandos equivalentes para Linux e macOS são apresentados quando necessário.</p>
+<h3 id="1-criando-o-ambiente-virtual">1. Criando o ambiente virtual</h3>
+<pre><code>python -m venv .venv
+</code></pre>
+<p>O ambiente virtual isola as bibliotecas utilizadas pelo IntelIF das demais instalações Python do computador.</p>
+<h3 id="2-ativando-o-ambiente-virtual">2. Ativando o ambiente virtual</h3>
+<p>No PowerShell:</p>
+<pre><code>.\.venv\Scripts\Activate.ps1
+</code></pre>
+<p>No Prompt de Comando:</p>
+<pre><code>.venv\Scripts\activate.bat
+</code></pre>
+<p>No Linux ou macOS:</p>
+<pre><code class="language-sh">source .venv/bin/activate
+</code></pre>
+<p>Caso o PowerShell bloqueie a ativação por política de execução, utilize o Prompt de Comando ou ajuste a política de execução conforme as regras do computador. Não é necessário alterar a política global do sistema para executar o projeto.</p>
+<h3 id="5-instalando-as-dependencias">5. Instalando as dependências</h3>
+<pre><code>pip install -r requirements.txt
+</code></pre>
+<p>Para uma instalação de desenvolvimento com SQLite, <code>requirements.txt</code> é suficiente. O pacote <code>requirements-prod.txt</code> acrescenta Gunicorn e o driver PostgreSQL e é utilizado na imagem Docker.</p>
+<h3 id="6-configurando-o-arquivo-env">6. Configurando o arquivo <code>.env</code></h3>
+<p>Na raiz do projeto existe o arquivo <code>.env.exemplo</code>. Crie uma cópia com o nome <code>.env</code>:</p>
+<p>Abra o <code>.env</code> e ajuste os valores para o ambiente local. Uma configuração de desenvolvimento pode seguir este modelo:</p>
+<pre><code>SUAP_CLIENT_ID=SEU_CLIENT_ID_SUAP
+SUAP_CLIENT_SECRET=SEU_CLIENT_SECRET_SUAP
+
+GOOGLE_CLIENT_ID=SEU_CLIENT_ID_GOOGLE
+GOOGLE_CLIENT_SECRET=SEU_CLIENT_SECRET_GOOGLE
+
+DEBUG=True
+SECRET_KEY=SUBSTITUA_POR_UMA_CHAVE_SECRETA
+ALLOWED_HOSTS=localhost,127.0.0.1
+DB_ENGINE=sqlite
+</code></pre>
+<p>Os valores acima são marcadores. Utilize credenciais próprias emitidas pelos serviços correspondentes. Não compartilhe o <code>.env</code> e não envie credenciais para o GitHub.</p>
+<p><strong>Importante sobre o <code>.env.exemplo</code>:</strong> o arquivo fornecido contém valores de referência para um ambiente PostgreSQL de implantação (<code>DEBUG=False</code>, <code>DB_ENGINE=postgresql</code> e campos de banco com marcadores). Para executar localmente com SQLite, ajuste <code>DEBUG</code>, <code>ALLOWED_HOSTS</code> e <code>DB_ENGINE</code> como no exemplo anterior. Quando <code>DB_ENGINE</code> não for exatamente <code>postgresql</code>, o código seleciona SQLite.</p>
+<h3 id="7-configurando-o-oauth-do-suap">7. Configurando o OAuth do SUAP</h3>
+<p>O login institucional utiliza OAuth 2.0 por meio da biblioteca Authlib.</p>
+<p>O projeto utiliza as seguintes URLs do SUAP:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Finalidade</th>
+<th style="text-align:left">Endereço</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">API base</td>
+<td style="text-align:left"><code>https://suap.ifrn.edu.br/api/</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Autorização</td>
+<td style="text-align:left"><code>https://suap.ifrn.edu.br/o/authorize/</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Obtenção do token</td>
+<td style="text-align:left"><code>https://suap.ifrn.edu.br/o/token/</code></td>
+</tr>
+<tr>
+<td style="text-align:left">Retorno local (callback)</td>
+<td style="text-align:left"><code>http://127.0.0.1:8000/usuarios/callback/</code></td>
+</tr>
+</tbody>
+</table>
+<p>O cliente OAuth cadastrado no SUAP deve aceitar a URL de retorno utilizada na execução. Para desenvolvimento local, registre o callback com o endereço e a porta efetivamente usados pelo navegador. Se utilizar <code>localhost</code> em vez de <code>127.0.0.1</code>, cadastre a URL correspondente e mantenha a mesma origem durante o fluxo.</p>
+<p>O módulo <code>apps/usuarios/suap.py</code> registra o cliente OAuth e contém as funções de consulta do calendário acadêmico e dos diários.</p>
+<p><strong>Endpoint de dados pessoais utilizado no código:</strong> <code>GET /api/rh/meus-dados</code> (a partir da API base configurada). O código não utiliza <code>/api/rh/eu</code> nesse fluxo de autenticação.</p>
+<p><strong>Consultas acadêmicas utilizadas no código:</strong></p>
+<ul>
+<li><code>GET /api/ensino/meu-calendario-academico/{ano}/1/</code></li>
+<li><code>GET /api/ensino/diarios/{periodo}/</code></li>
+</ul>
+<p>A consulta do calendário acadêmico tenta o ano atual e o anterior, considerando o período <code>/1/</code>. Se encontra um calendário que engloba a data atual, o sistema constrói o período no formato <code>AAAA.1</code> e consulta os diários correspondentes.</p>
+<blockquote>
+<p>As rotas e permissões disponibilizadas pelo SUAP podem depender do cadastro e do nível de autorização do cliente. A integração deve ser conferida com a documentação institucional e com as credenciais efetivamente concedidas.</p>
+</blockquote>
+<h3 id="8-configurando-o-oauth-do-google-classroom-opcional">8. Configurando o OAuth do Google Classroom (opcional)</h3>
+<p>A integração com o Google Classroom é opcional. Para utilizá-la, configure um cliente OAuth no Google Cloud e preencha no <code>.env</code>:</p>
+<pre><code>GOOGLE_CLIENT_ID=SEU_CLIENT_ID_GOOGLE
+GOOGLE_CLIENT_SECRET=SEU_CLIENT_SECRET_GOOGLE
+</code></pre>
+<p>Cadastre o callback local:</p>
+<pre><code>http://127.0.0.1:8000/usuarios/google/callback/
+</code></pre>
+<p>O escopo configurado no código inclui:</p>
+<ul>
+<li><code>openid</code></li>
+<li><code>email</code></li>
+<li><code>profile</code></li>
+<li><code>https://www.googleapis.com/auth/classroom.courses.readonly</code></li>
+<li><code>https://www.googleapis.com/auth/classroom.coursework.me.readonly</code></li>
+</ul>
+<p>A aplicação consulta cursos ativos e atividades publicadas. A conta Google deve possuir acesso às turmas e aos dados que serão consultados. Se a tela de consentimento estiver em modo de teste, a conta utilizada também deverá estar autorizada como usuária de teste no projeto Google Cloud.</p>
+<h3 id="9-aplicando-as-migracoes">9. Aplicando as migrações</h3>
+<p>Depois de configurar o ambiente e instalar as dependências:</p>
+<pre><code>python manage.py migrate
+</code></pre>
+<p>O comando cria as tabelas necessárias no banco de dados configurado. As migrações das aplicações ficam em:</p>
+<ul>
+<li><code>apps/usuarios/migrations/</code></li>
+<li><code>apps/materias/migrations/</code></li>
+<li><code>apps/eventos/migrations/</code></li>
+</ul>
+<h3 id="10-verificando-a-configuracao">10. Verificando a configuração</h3>
+<pre><code>python manage.py check
+</code></pre>
+<p>O Django verifica a configuração do projeto e apresenta avisos ou erros encontrados.</p>
+<h3 id="11-executando-o-servidor-local">11. Executando o servidor local</h3>
+<pre><code>python manage.py runserver
+</code></pre>
+<p>Por padrão, o servidor local fica disponível em:</p>
+<pre><code>http://127.0.0.1:8000/
+</code></pre>
+<p>A aplicação utiliza a mesma rota inicial para visitantes e usuários autenticados:</p>
+<ul>
+<li>visitante: recebe a página pública <code>visitante.html</code>;</li>
+<li>usuário com sessão IntelIF válida: recebe o dashboard <code>home.html</code>.</li>
+</ul>
+<h3 id="12-acessando-o-sistema">12. Acessando o sistema</h3>
+<ol>
+<li>Abra <code>http://127.0.0.1:8000/</code>.</li>
+<li>Clique em <strong>Entrar</strong>.</li>
+<li>Clique em <strong>Entrar com SUAP</strong>.</li>
+<li>Conclua a autorização no SUAP.</li>
+<li>Aguarde o retorno ao IntelIF e a sincronização inicial das matérias.</li>
+</ol>
+<p>A criação do usuário local ocorre no callback do SUAP por meio de <code>update_or_create</code>. Não é necessário executar <code>createsuperuser</code> para utilizar a área comum do IntelIF.</p>
+<h3 id="13-acessando-o-django-admin-opcional">13. Acessando o Django Admin (opcional)</h3>
+<p>O projeto disponibiliza a interface administrativa padrão do Django em:</p>
+<pre><code>http://127.0.0.1:8000/admin/
+</code></pre>
+<p>Para utilizar essa interface, crie uma conta administrativa:</p>
+<pre><code>python manage.py createsuperuser
+</code></pre>
+<p>Siga as instruções no terminal e depois entre no <code>/admin/</code> com essa conta.</p>
+<p>O superusuário do Django é uma conta administrativa separada do registro acadêmico <code>Usuario</code> criado durante o login SUAP. Criar um superusuário não cria uma conta de estudante no IntelIF.</p>
+<h2 id="configuracao">Configuração</h2>
+<h3 id="variaveis-de-ambiente">Variáveis de ambiente</h3>
+<p>O projeto carrega as variáveis do <code>.env</code> por meio de <code>python-dotenv</code>. O arquivo <code>.env</code> deve permanecer na raiz e está listado no <code>.gitignore</code>.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Variável</th>
+<th style="text-align:left">Uso</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>SUAP_CLIENT_ID</code></td>
+<td style="text-align:left">Identificador do cliente OAuth cadastrado no SUAP.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>SUAP_CLIENT_SECRET</code></td>
+<td style="text-align:left">Segredo do cliente OAuth do SUAP.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GOOGLE_CLIENT_ID</code></td>
+<td style="text-align:left">Identificador do cliente OAuth do Google. Opcional se o Classroom não for utilizado.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GOOGLE_CLIENT_SECRET</code></td>
+<td style="text-align:left">Segredo do cliente OAuth do Google. Opcional se o Classroom não for utilizado.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>SECRET_KEY</code></td>
+<td style="text-align:left">Chave secreta utilizada pelo Django. Deve ser exclusiva e protegida.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>DEBUG</code></td>
+<td style="text-align:left"><code>True</code> para desenvolvimento local. Deve ser <code>False</code> em produção.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>ALLOWED_HOSTS</code></td>
+<td style="text-align:left">Lista de hosts permitidos, separada por vírgulas.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>DB_ENGINE</code></td>
+<td style="text-align:left">Use <code>sqlite</code> ou deixe diferente de <code>postgresql</code> para SQLite; use exatamente <code>postgresql</code> para PostgreSQL.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>DB_NAME</code></td>
+<td style="text-align:left">Nome do banco PostgreSQL.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>DB_USER</code></td>
+<td style="text-align:left">Usuário do banco PostgreSQL.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>DB_PASSWORD</code></td>
+<td style="text-align:left">Senha do usuário do banco PostgreSQL.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>STATIC_ROOT</code></td>
+<td style="text-align:left">Diretório de destino para arquivos estáticos coletados.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>MEDIA_ROOT</code></td>
+<td style="text-align:left">Diretório de armazenamento de arquivos enviados.</td>
+</tr>
+</tbody>
+</table>
+<p>Na configuração atual de <code>settings.py</code>, o banco PostgreSQL usa o host <code>db</code> e a porta <code>5432</code>. Essa configuração corresponde ao serviço <code>db</code> definido no <code>docker-compose.yml</code>. Para uma instalação PostgreSQL fora do Docker, o código precisaria ser ajustado para receber host e porta por variáveis de ambiente.</p>
+<h3 id="banco-de-dados">Banco de dados</h3>
+<ul>
+<li><strong>SQLite:</strong> selecionado quando <code>DB_ENGINE</code> não é igual a <code>postgresql</code>. O arquivo padrão é <code>db.sqlite3</code>, localizado na raiz do projeto.</li>
+<li><strong>PostgreSQL:</strong> selecionado quando <code>DB_ENGINE=postgresql</code>. O nome, usuário e senha são lidos de <code>DB_NAME</code>, <code>DB_USER</code> e <code>DB_PASSWORD</code>; host e porta estão fixados em <code>db:5432</code> no código.</li>
+</ul>
+<h3 id="arquivos-estaticos-e-arquivos-enviados">Arquivos estáticos e arquivos enviados</h3>
+<ul>
+<li><code>STATIC_URL</code> utiliza o caminho <code>/static/</code>.</li>
+<li><code>STATIC_ROOT</code> recebe os arquivos coletados pelo comando <code>collectstatic</code>.</li>
+<li><code>MEDIA_URL</code> utiliza <code>/media/</code>.</li>
+<li><code>MEDIA_ROOT</code> recebe arquivos enviados pelos usuários; por padrão, o diretório é <code>media/</code>.</li>
+</ul>
+<p>No modo local, com <code>DEBUG=True</code>, o <code>config/urls.py</code> disponibiliza os arquivos de mídia pela aplicação Django. No Docker, o Nginx serve os volumes de arquivos estáticos e de mídia.</p>
+<h2 id="arquitetura-django">Arquitetura Django</h2>
+<p>O projeto está organizado da seguinte forma:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Diretório/arquivo</th>
+<th style="text-align:left">Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>config/</code></td>
+<td style="text-align:left">Configurações globais, URLs principais, views da página inicial e pontos de entrada WSGI/ASGI.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>apps/usuarios/</code></td>
+<td style="text-align:left">Modelo local de usuário, autenticação OAuth SUAP, integração OAuth Google, perfil e foto.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>apps/materias/</code></td>
+<td style="text-align:left">Matérias, professores, horários, tópicos, conteúdos, atividades do Classroom e rotinas de sincronização.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>apps/eventos/</code></td>
+<td style="text-align:left">Modelo, formulário, views e rotas de eventos pessoais e calendário.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>templates/</code></td>
+<td style="text-align:left">Templates HTML globais e das aplicações.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>static/intelif/css/</code></td>
+<td style="text-align:left">Folhas de estilo da página pública e das áreas autenticadas.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>static/intelif/js/</code></td>
+<td style="text-align:left">JavaScript de interação do dashboard, eventos, matérias e página pública.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>media/</code></td>
+<td style="text-align:left">Arquivos enviados durante a execução local (gerado em tempo de execução).</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>manage.py</code></td>
+<td style="text-align:left">Utilitário de administração do Django.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>requirements.txt</code></td>
+<td style="text-align:left">Dependências Python do ambiente principal.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>requirements-prod.txt</code></td>
+<td style="text-align:left">Dependências adicionais de produção.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Dockerfile</code></td>
+<td style="text-align:left">Imagem da aplicação Django/Gunicorn.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>docker-compose.yml</code></td>
+<td style="text-align:left">Serviços PostgreSQL, aplicação Web e Nginx.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>nginx/nginx.conf</code></td>
+<td style="text-align:left">Proxy reverso e disponibilização de estáticos e mídia.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="aplicacoes-django">Aplicações Django</h3>
+<h4 id="apps-usuarios"><code>apps.usuarios</code></h4>
+<p>Responsável por:</p>
+<ul>
+<li>iniciar o login OAuth no SUAP;</li>
+<li>receber o callback e trocar o código por token;</li>
+<li>consultar dados pessoais do SUAP;</li>
+<li>criar ou atualizar o registro local de <code>Usuario</code>;</li>
+<li>manter o identificador do usuário e tokens na sessão;</li>
+<li>iniciar e encerrar a conexão com o Google;</li>
+<li>executar a sincronização do Classroom;</li>
+<li>exibir informações de perfil;</li>
+<li>receber e validar a foto de perfil.</li>
+</ul>
+<p>Arquivos centrais:</p>
+<ul>
+<li><code>models.py</code>: modelo <code>Usuario</code>;</li>
+<li><code>suap.py</code>: cliente OAuth e consultas ao SUAP;</li>
+<li><code>google.py</code>: cliente OAuth e consultas ao Google Classroom;</li>
+<li><code>views.py</code>: login, callbacks, logout, perfil e sincronização;</li>
+<li><code>forms.py</code>: validação da foto de perfil;</li>
+<li><code>urls.py</code>: rotas da aplicação.</li>
+</ul>
+<h4 id="apps-materias"><code>apps.materias</code></h4>
+<p>Responsável por:</p>
+<ul>
+<li>sincronizar diários acadêmicos do SUAP;</li>
+<li>armazenar disciplinas, professores e horários;</li>
+<li>calcular a próxima aula;</li>
+<li>permitir personalização local de matérias;</li>
+<li>criar, editar e excluir tópicos;</li>
+<li>criar, editar e excluir arquivos, links e anotações;</li>
+<li>aplicar filtros aos conteúdos;</li>
+<li>armazenar atividades sincronizadas do Google Classroom;</li>
+<li>permitir acesso protegido aos arquivos enviados.</li>
+</ul>
+<p>Arquivos centrais:</p>
+<ul>
+<li><code>models.py</code>: <code>Professor</code>, <code>Materia</code>, <code>HorarioMateria</code>, <code>Topico</code>, <code>ConteudoMateria</code> e <code>AtividadeClassroom</code>;</li>
+<li><code>suap.py</code>: sincronização de diários, professores e horários;</li>
+<li><code>classroom.py</code>: sincronização das atividades do Classroom;</li>
+<li><code>utils.py</code>: cálculo da próxima aula;</li>
+<li><code>forms.py</code>: formulários de personalização, tópico e conteúdo;</li>
+<li><code>views.py</code>: operações e telas da área de matérias;</li>
+<li><code>urls.py</code>: rotas da aplicação.</li>
+</ul>
+<h4 id="apps-eventos"><code>apps.eventos</code></h4>
+<p>Responsável por:</p>
+<ul>
+<li>cadastrar eventos pessoais;</li>
+<li>listar eventos do usuário;</li>
+<li>editar e excluir eventos próprios;</li>
+<li>disponibilizar o calendário;</li>
+<li>retornar respostas JSON para as operações feitas por AJAX.</li>
+</ul>
+<p>Arquivos centrais:</p>
+<ul>
+<li><code>models.py</code>: modelo <code>Evento</code>;</li>
+<li><code>forms.py</code>: <code>EventoForm</code>;</li>
+<li><code>views.py</code>: operações de eventos e calendário;</li>
+<li><code>urls.py</code>: rotas da aplicação.</li>
+</ul>
+<h4 id="config"><code>config</code></h4>
+<p>Responsável pela configuração central do Django:</p>
+<ul>
+<li><code>settings.py</code>: aplicações, middleware, templates, banco, idioma, fuso horário e arquivos estáticos/mídia;</li>
+<li><code>urls.py</code>: inclusão das rotas das aplicações e do Django Admin;</li>
+<li><code>views.py</code>: página inicial pública ou dashboard autenticado;</li>
+<li><code>wsgi.py</code> e <code>asgi.py</code>: pontos de entrada da aplicação.</li>
+</ul>
+<h2 id="arquitetura-e-fluxo-de-autenticacao">Arquitetura e fluxo de autenticação</h2>
+<p>O navegador acessa o Django. O back-end executa as regras de negócio, consulta o banco de dados e se comunica com os serviços externos por OAuth 2.0. Os tokens OAuth são armazenados na sessão Django durante a execução atual; os modelos locais guardam os dados acadêmicos e pessoais necessários à aplicação.</p>
+<pre><code>flowchart LR
+    N["Navegador do usuário"] --&gt; D["Django / config"]
+    D --&gt; U["App usuarios"]
+    D --&gt; M["App materias"]
+    D --&gt; E["App eventos"]
+
+    U &lt;--&gt;|OAuth 2.0 e API| S["SUAP"]
+    U &lt;--&gt;|OAuth 2.0| G["Google OAuth"]
+    M &lt;--&gt;|API Classroom| C["Google Classroom"]
+
+    U --&gt; DB[("Banco de dados")]
+    M --&gt; DB
+    E --&gt; DB
+
+    M --&gt; FS[("Armazenamento de mídia")]
+    U --&gt; FS
+
+    D --&gt; ST["Templates Django"]
+    ST --&gt; N
+</code></pre>
+<p><strong>Responsabilidades dos componentes:</strong></p>
+<ol>
+<li>O navegador solicita uma página ou executa uma ação.</li>
+<li>O Django identifica a rota e direciona a requisição para a aplicação responsável.</li>
+<li>As views consultam ou atualizam os modelos no banco de dados.</li>
+<li>Quando necessário, os módulos de integração consultam SUAP ou Google Classroom.</li>
+<li>O Django renderiza um template ou retorna uma resposta JSON.</li>
+<li>O navegador atualiza a página ou os componentes de interface.</li>
+</ol>
+<h3 id="fluxo-de-autenticacao-via-suap">Fluxo de autenticação via SUAP</h3>
+<pre><code>sequenceDiagram
+    actor Usuario
+    participant Navegador
+    participant IntelIF as Django / IntelIF
+    participant SUAP as SUAP OAuth e API
+    participant BD as Banco local
+
+    Usuario-&gt;&gt;Navegador: Acessa Entrar
+    Navegador-&gt;&gt;IntelIF: GET /usuarios/login/
+    Usuario-&gt;&gt;Navegador: Clica Entrar com SUAP
+    Navegador-&gt;&gt;IntelIF: GET /usuarios/login/suap/
+    IntelIF-&gt;&gt;SUAP: Redireciona para autorização OAuth
+    SUAP-&gt;&gt;Usuario: Solicita autenticação institucional
+    Usuario-&gt;&gt;SUAP: Informa credenciais e autoriza
+    SUAP-&gt;&gt;IntelIF: Redireciona para /usuarios/callback/
+    IntelIF-&gt;&gt;SUAP: Troca código por token
+    IntelIF-&gt;&gt;SUAP: GET /api/rh/meus-dados
+    SUAP--&gt;&gt;IntelIF: Dados pessoais e vínculo
+    IntelIF-&gt;&gt;BD: Cria ou atualiza Usuario
+    IntelIF-&gt;&gt;SUAP: Consulta calendário acadêmico e diários
+    SUAP--&gt;&gt;IntelIF: Dados dos diários
+    IntelIF-&gt;&gt;BD: Sincroniza matérias, professores e horários
+    IntelIF--&gt;&gt;Navegador: Redireciona para /
+    Navegador--&gt;&gt;Usuario: Exibe dashboard
+</code></pre>
+<p>O fluxo é implementado em <code>apps/usuarios/views.py</code> e <code>apps/usuarios/suap.py</code>. A sessão guarda <code>usuario_id</code> e <code>suap_token</code>. A aplicação utiliza a sessão para identificar o usuário nas views autenticadas.</p>
+<h3 id="fluxo-de-integracao-com-o-google-classroom">Fluxo de integração com o Google Classroom</h3>
+<pre><code>sequenceDiagram
+    actor Usuario
+    participant Navegador
+    participant IntelIF
+    participant Google as Google OAuth / Classroom API
+    participant BD as Banco local
+
+    Usuario-&gt;&gt;Navegador: Abre Perfil e escolhe Conectar Classroom
+    Navegador-&gt;&gt;IntelIF: GET /usuarios/google/login/
+    IntelIF-&gt;&gt;Google: Redirecionamento OAuth
+    Google-&gt;&gt;Usuario: Solicita autorização
+    Usuario-&gt;&gt;Google: Autoriza escopos solicitados
+    Google-&gt;&gt;IntelIF: Callback /usuarios/google/callback/
+    IntelIF-&gt;&gt;Google: Troca código por token
+    IntelIF-&gt;&gt;Google: Consulta cursos ativos
+    Google--&gt;&gt;IntelIF: Lista de cursos
+    loop Para cada curso ativo
+        IntelIF-&gt;&gt;Google: Consulta atividades publicadas
+        Google--&gt;&gt;IntelIF: Atividades e datas de entrega
+    end
+    IntelIF-&gt;&gt;BD: Cria ou atualiza AtividadeClassroom
+    IntelIF--&gt;&gt;Navegador: Retorna ao dashboard
+</code></pre>
+<p>A sincronização inicial ignora atividades com mais de 30 dias em relação ao momento da consulta e não armazena atividades sem data de entrega. A opção de sincronização completa utiliza <code>completa=True</code> e remove esse recorte temporal.</p>
+<h2 id="modelo-de-dados">Modelo de dados</h2>
+<p>O banco local representa os dados utilizados pela aplicação. As entidades acadêmicas importadas do SUAP são persistidas em modelos próprios do IntelIF; as personalizações, tópicos, conteúdos e eventos são dados da própria plataforma.</p>
+<h3 id="diagrama-de-classes-uml">Diagrama de classes (UML)</h3>
+<p>O diagrama abaixo representa os modelos persistentes identificados no código. Os atributos foram resumidos para facilitar a leitura; os nomes e tipos devem ser conferidos nos arquivos <code>models.py</code> de cada aplicação.</p>
+<pre><code>classDiagram
+    class Usuario {
+        UUID id
+        Integer id_suap
+        String nome
+        String email
+        String matricula
+        String tipo_usuario
+        String categoria
+        String campus
+        String curso
+        String turma
+        URL foto
+        File foto_perfil
+    }
+
+    class Professor {
+        UUID id
+        Integer id_suap
+        String nome
+    }
+
+    class Materia {
+        UUID id
+        Integer id_suap
+        String descricao
+        String status
+        String cor
+        Text descricao_pessoal
+        String icone
+        File icone_imagem
+    }
+
+    class HorarioMateria {
+        UUID id
+        String dia
+        Time hora_inicio
+        Time hora_fim
+    }
+
+    class Topico {
+        UUID id
+        String titulo
+        Text descricao
+        DateTime criado_em
+        DateTime atualizado_em
+    }
+
+    class ConteudoMateria {
+        UUID id
+        String titulo
+        String tipo
+        File arquivo
+        URL link
+        Text anotacao
+        String periodo
+        DateTime adicionado_em
+        DateTime atualizado_em
+    }
+
+    class AtividadeClassroom {
+        UUID id
+        String id_classroom
+        String titulo
+        DateTime data_entrega
+        URL link
+        String curso_classroom_id
+        String curso_nome
+    }
+
+    class Evento {
+        UUID id
+        String titulo
+        Text descricao
+        String categoria
+        Date data
+        Time horario
+        String visibilidade
+        String turma
+    }
+
+    Usuario "1" --&gt; "0..*" Materia : possui
+    Materia "0..*" --&gt; "0..*" Professor : professores
+    Materia "1" --&gt; "0..*" HorarioMateria : horarios
+    Materia "1" --&gt; "0..*" Topico : topicos
+    Topico "1" --&gt; "0..*" ConteudoMateria : conteudos
+    Usuario "1" --&gt; "0..*" Evento : cria
+    Usuario "1" --&gt; "0..*" AtividadeClassroom : recebe
+</code></pre>
+<h3 id="diagrama-entidade-relacionamento">Diagrama entidade-relacionamento</h3>
+<pre><code>erDiagram
+    USUARIO ||--o{ MATERIA : possui
+    USUARIO ||--o{ EVENTO : cria
+    USUARIO ||--o{ ATIVIDADE_CLASSROOM : recebe
+
+    MATERIA }o--o{ PROFESSOR : possui
+    MATERIA ||--o{ HORARIO_MATERIA : possui
+    MATERIA ||--o{ TOPICO : organiza
+    TOPICO ||--o{ CONTEUDO_MATERIA : contem
+</code></pre>
+<h3 id="principais-modelos">Principais modelos</h3>
+<h4 id="usuario"><code>Usuario</code></h4>
+<p>Armazena a identificação institucional associada ao usuário local.</p>
+<p>Principais atributos:</p>
+<ul>
+<li><code>id</code>: identificador UUID local;</li>
+<li><code>id_suap</code>: identificador numérico recebido do SUAP, único;</li>
+<li><code>nome</code>;</li>
+<li><code>email</code>;</li>
+<li><code>matricula</code>;</li>
+<li><code>tipo_usuario</code>;</li>
+<li><code>categoria</code>;</li>
+<li><code>campus</code>;</li>
+<li><code>curso</code>;</li>
+<li><code>turma</code>;</li>
+<li><code>foto</code>: URL da foto fornecida pelo SUAP;</li>
+<li><code>foto_perfil</code>: arquivo de foto enviado pelo usuário.</li>
+</ul>
+<p>O modelo <code>Usuario</code> é um modelo Django comum (<code>models.Model</code>). Ele não substitui o modelo de autenticação interno do Django (<code>auth.User</code>) nem é configurado como <code>AUTH_USER_MODEL</code>. O login da área comum do IntelIF é controlado pela sessão e pelo campo <code>usuario_id</code>.</p>
+<h4 id="professor"><code>Professor</code></h4>
+<p>Armazena professores obtidos dos diários do SUAP:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>id_suap</code>: identificador do professor no SUAP, único;</li>
+<li><code>nome</code>.</li>
+</ul>
+<p>A relação entre <code>Materia</code> e <code>Professor</code> é muitos-para-muitos. Um diário pode conter mais de um professor e um professor pode estar associado a várias matérias.</p>
+<h4 id="materia"><code>Materia</code></h4>
+<p>Representa uma disciplina sincronizada com o SUAP e sua personalização local.</p>
+<p>Principais atributos:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>id_suap</code>: identificador do diário no SUAP;</li>
+<li><code>descricao</code>: nome da disciplina recebido do SUAP;</li>
+<li><code>status</code>: <code>bom</code>, <code>regular</code> ou <code>ruim</code>;</li>
+<li><code>cor</code>: cor hexadecimal;</li>
+<li><code>descricao_pessoal</code>: descrição escrita pelo usuário;</li>
+<li><code>icone</code>: ícone selecionado;</li>
+<li><code>icone_imagem</code>: imagem opcional do ícone;</li>
+<li><code>usuario</code>: chave estrangeira para <code>Usuario</code>;</li>
+<li><code>professores</code>: relação muitos-para-muitos com <code>Professor</code>.</li>
+</ul>
+<p>Existe uma restrição de unicidade para a combinação <code>id_suap</code> e <code>usuario</code>, evitando duplicar o mesmo diário para o mesmo usuário.</p>
+<h4 id="horariomateria"><code>HorarioMateria</code></h4>
+<p>Armazena os horários importados do SUAP:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>materia</code>: chave estrangeira para <code>Materia</code>;</li>
+<li><code>dia</code>;</li>
+<li><code>hora_inicio</code>;</li>
+<li><code>hora_fim</code>.</li>
+</ul>
+<p>A sincronização apaga os horários anteriormente associados à matéria e cria os horários retornados na nova consulta.</p>
+<h4 id="topico"><code>Topico</code></h4>
+<p>Representa uma seção criada pelo usuário dentro de uma matéria:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>materia</code>: chave estrangeira para <code>Materia</code>;</li>
+<li><code>titulo</code>;</li>
+<li><code>descricao</code>;</li>
+<li><code>criado_em</code>;</li>
+<li><code>atualizado_em</code>.</li>
+</ul>
+<p>Os tópicos são ordenados do mais recente para o mais antigo.</p>
+<h4 id="conteudomateria"><code>ConteudoMateria</code></h4>
+<p>Armazena materiais pessoais adicionados a um tópico:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>topico</code>: chave estrangeira para <code>Topico</code>;</li>
+<li><code>titulo</code>;</li>
+<li><code>tipo</code>: <code>arquivo</code>, <code>link</code> ou <code>anotacao</code>;</li>
+<li><code>arquivo</code>;</li>
+<li><code>link</code>;</li>
+<li><code>anotacao</code>;</li>
+<li><code>periodo</code>;</li>
+<li><code>adicionado_em</code>;</li>
+<li><code>atualizado_em</code>.</li>
+</ul>
+<p>Os arquivos aceitam extensões PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODS, ODP, TXT, MD, PNG, JPG e JPEG. A validação da extensão é definida no modelo. Os formulários determinam qual campo é utilizado conforme o tipo selecionado.</p>
+<h4 id="evento"><code>Evento</code></h4>
+<p>Representa um evento cadastrado na plataforma:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>titulo</code>;</li>
+<li><code>descricao</code>;</li>
+<li><code>categoria</code>;</li>
+<li><code>data</code>;</li>
+<li><code>horario</code>;</li>
+<li><code>criador</code>: chave estrangeira para <code>Usuario</code>;</li>
+<li><code>visibilidade</code>;</li>
+<li><code>turma</code>.</li>
+</ul>
+<p>Categorias existentes: <code>PROVA</code>, <code>TRABALHO</code>, <code>ATIVIDADE</code>, <code>ESTUDO</code>, <code>PESSOAL</code> e <code>OUTRO</code>.</p>
+<p>Valores de visibilidade previstos no modelo: <code>PESSOAL</code>, <code>TURMA</code> e <code>TODOS</code>. Entretanto, o formulário e a view de criação atualmente definem <code>visibilidade="PESSOAL"</code> e <code>turma=None</code>. Logo, a interface comum implementa eventos pessoais, não publicação de eventos para turmas ou para todos os estudantes.</p>
+<h4 id="atividadeclassroom"><code>AtividadeClassroom</code></h4>
+<p>Armazena atividades consultadas no Google Classroom:</p>
+<ul>
+<li><code>id</code>: UUID;</li>
+<li><code>id_classroom</code>: identificador da atividade no Classroom, único no modelo;</li>
+<li><code>titulo</code>;</li>
+<li><code>data_entrega</code>;</li>
+<li><code>link</code>;</li>
+<li><code>curso_classroom_id</code>;</li>
+<li><code>curso_nome</code>;</li>
+<li><code>usuario</code>: chave estrangeira para <code>Usuario</code>.</li>
+</ul>
+<p>Somente atividades com data de entrega são armazenadas pela rotina de sincronização. O registro não cria uma tarefa independente no IntelIF: representa uma atividade importada para consulta no dashboard e no calendário.</p>
+<h3 id="relacionamentos-principais">Relacionamentos principais</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Relacionamento</th>
+<th style="text-align:left">Cardinalidade</th>
+<th style="text-align:left">Descrição</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>Usuario</code> — <code>Materia</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Um usuário possui várias matérias sincronizadas.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Materia</code> — <code>Professor</code></td>
+<td style="text-align:left">N:N</td>
+<td style="text-align:left">Uma matéria pode ter vários professores e um professor pode atuar em várias matérias.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Materia</code> — <code>HorarioMateria</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Uma matéria pode possuir vários horários.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Materia</code> — <code>Topico</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Uma matéria pode conter vários tópicos.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Topico</code> — <code>ConteudoMateria</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Um tópico pode conter vários conteúdos.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Usuario</code> — <code>Evento</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Um usuário pode criar vários eventos pessoais.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>Usuario</code> — <code>AtividadeClassroom</code></td>
+<td style="text-align:left">1:N</td>
+<td style="text-align:left">Um usuário pode possuir várias atividades importadas do Classroom.</td>
+</tr>
+</tbody>
+</table>
+<h2 id="integracoes-externas">Integrações externas</h2>
+<h3 id="suap">SUAP</h3>
+<p>O SUAP é a fonte institucional de autenticação e dados acadêmicos. Os módulos relacionados estão em <code>apps/usuarios/suap.py</code> e <code>apps/materias/suap.py</code>.</p>
+<p>Fluxo de dados:</p>
+<ol>
+<li>O usuário inicia a autenticação OAuth.</li>
+<li>O IntelIF recebe o token de acesso.</li>
+<li>A aplicação consulta <code>rh/meus-dados</code>.</li>
+<li>Os dados pessoais e o vínculo são mapeados para o modelo <code>Usuario</code>.</li>
+<li>A aplicação consulta o calendário acadêmico para identificar o período atual.</li>
+<li>Com o período encontrado, consulta os diários.</li>
+<li>Cada diário é sincronizado para <code>Materia</code>.</li>
+<li>Os professores e horários do diário são armazenados nas tabelas correspondentes.</li>
+</ol>
+<p>Campos usados na criação/atualização de <code>Usuario</code> incluem <code>id</code>, <code>nome_usual</code>, <code>email</code>, <code>matricula</code>, <code>tipo_vinculo</code>, dados de <code>vinculo.campus</code>, dados de <code>vinculo.detalhamento</code> e <code>url_foto_150x200</code>.</p>
+<p>Para alunos, o código tenta obter o curso em <code>vinculo.detalhamento.curso</code>. Para servidores, tenta obter a categoria em <code>vinculo.detalhamento.categoria</code>.</p>
+<h3 id="google-classroom">Google Classroom</h3>
+<p>O código de autenticação e consulta está em <code>apps/usuarios/google.py</code>; a persistência das atividades está em <code>apps/materias/classroom.py</code>.</p>
+<p>A aplicação utiliza:</p>
+<ul>
+<li>cursos com estado <code>ACTIVE</code>;</li>
+<li>atividades com estado <code>PUBLISHED</code>;</li>
+<li>campo <code>dueDate</code> como requisito para criar o registro local;</li>
+<li><code>dueTime</code>, quando disponível, para complementar o horário;</li>
+<li><code>alternateLink</code> para permitir abertura da atividade original.</li>
+</ul>
+<p>A integração está configurada para leitura. O código não cria, edita, exclui nem envia atividades ao Google Classroom.</p>
+<h3 id="tokens-e-sessoes">Tokens e sessões</h3>
+<p>Na implementação analisada:</p>
+<ul>
+<li><code>usuario_id</code> identifica o usuário IntelIF associado à sessão;</li>
+<li><code>suap_token</code> guarda o token recebido no fluxo de autenticação do SUAP;</li>
+<li><code>google_token</code> guarda o token da conexão Google.</li>
+</ul>
+<p>Os tokens ficam na sessão Django e não são campos dos modelos <code>Usuario</code> ou <code>AtividadeClassroom</code>. A conexão Google é considerada ativa na interface quando <code>google_token</code> está presente na sessão atual.</p>
+<h2 id="rotas-principais">Rotas principais</h2>
+<p>As rotas são declaradas em <code>config/urls.py</code> e nos arquivos <code>urls.py</code> de cada aplicação.</p>
+<h3 id="rotas-de-entrada-e-usuario">Rotas de entrada e usuário</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Método/rota</th>
+<th style="text-align:left">Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>GET /</code></td>
+<td style="text-align:left">Exibe página pública ou dashboard, conforme a sessão.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/login/</code></td>
+<td style="text-align:left">Exibe a tela de login.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/login/suap/</code></td>
+<td style="text-align:left">Inicia o OAuth do SUAP.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/callback/</code></td>
+<td style="text-align:left">Recebe o callback OAuth do SUAP e sincroniza o usuário/matérias.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/logout/</code></td>
+<td style="text-align:left">Encerra a sessão e retorna à página pública.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/perfil/</code></td>
+<td style="text-align:left">Exibe o perfil.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>POST /usuarios/perfil/</code></td>
+<td style="text-align:left">Atualiza a foto de perfil.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/google/login/</code></td>
+<td style="text-align:left">Inicia o OAuth do Google.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/google/callback/</code></td>
+<td style="text-align:left">Recebe o callback e sincroniza atividades do Classroom.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /usuarios/perfil/integracoes/classroom/sincronizar/</code></td>
+<td style="text-align:left">Executa sincronização completa do Classroom.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rotas-de-materias">Rotas de matérias</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Método/rota</th>
+<th style="text-align:left">Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>GET /materias/</code></td>
+<td style="text-align:left">Lista matérias do usuário.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /materias/&lt;uuid:id&gt;/</code></td>
+<td style="text-align:left">Exibe detalhes da matéria, tópicos e conteúdos.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>POST /materias/&lt;uuid:materia_id&gt;/editar/</code></td>
+<td style="text-align:left">Atualiza cor, descrição pessoal e ícone.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/topicos/novo/</code></td>
+<td style="text-align:left">Cria tópico.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/topicos/&lt;uuid:topico_id&gt;/editar/</code></td>
+<td style="text-align:left">Edita tópico.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/topicos/&lt;uuid:topico_id&gt;/excluir/</code></td>
+<td style="text-align:left">Exclui tópico e seus arquivos/conteúdos associados.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/topicos/&lt;uuid:topico_id&gt;/conteudos/novo/</code></td>
+<td style="text-align:left">Cria conteúdo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/conteudos/&lt;uuid:conteudo_id&gt;/editar/</code></td>
+<td style="text-align:left">Edita conteúdo.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /materias/&lt;uuid:materia_id&gt;/conteudos/&lt;uuid:conteudo_id&gt;/excluir/</code></td>
+<td style="text-align:left">Exclui conteúdo e arquivo associado, quando houver.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /materias/conteudos/&lt;uuid:conteudo_id&gt;/arquivo/</code></td>
+<td style="text-align:left">Abre/serve arquivo associado ao conteúdo, validando a propriedade.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="rotas-de-eventos">Rotas de eventos</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Método/rota</th>
+<th style="text-align:left">Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>GET /eventos/</code></td>
+<td style="text-align:left">Lista eventos criados pelo usuário autenticado.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /eventos/criar/</code></td>
+<td style="text-align:left">Exibe formulário e cria evento pessoal.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /eventos/editar/&lt;uuid:id&gt;/</code></td>
+<td style="text-align:left">Exibe formulário e atualiza evento próprio.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET/POST /eventos/excluir/&lt;uuid:id&gt;/</code></td>
+<td style="text-align:left">Confirma e exclui evento próprio.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>GET /eventos/calendario/</code></td>
+<td style="text-align:left">Exibe calendário com eventos pessoais e atividades do Classroom.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="administracao">Administração</h3>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Rota</th>
+<th style="text-align:left">Função</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>/admin/</code></td>
+<td style="text-align:left">Interface administrativa padrão do Django.</td>
+</tr>
+</tbody>
+</table>
+<blockquote>
+<p>As rotas protegidas consultam a sessão e restringem objetos por usuário. Os identificadores <code>&lt;uuid:...&gt;</code> são UUIDs gerados pelos modelos do projeto.</p>
+</blockquote>
+<h2 id="autenticacao-propriedade-e-permissoes">Autenticação, propriedade e permissões</h2>
+<p>A autenticação da área comum não utiliza o formulário de login e senha padrão do Django. Ela depende do fluxo OAuth com o SUAP e da sessão criada após o callback.</p>
+<p>A função <code>_usuario_da_sessao</code> em <code>apps/materias/views.py</code> recupera o usuário a partir de <code>request.session["usuario_id"]</code>. A view da página inicial possui lógica semelhante e limpa dados de sessão quando o identificador não corresponde a um usuário válido.</p>
+<p>As views de matérias procuram objetos vinculados ao usuário atual. Por exemplo, detalhes de matéria exigem que <code>Materia.usuario</code> seja igual ao usuário da sessão. Eventos são listados, editados e excluídos somente quando <code>Evento.criador</code> corresponde ao usuário atual.</p>
+<p>O campo <code>tipo_usuario</code> armazena o tipo de vínculo informado pelo SUAP (por exemplo, <code>Aluno</code> ou <code>Servidor</code>). Entretanto, no código analisado, não existem painéis funcionais separados para aluno, professor/servidor ou gestor, nem regras completas de autorização baseadas nesses perfis. Grêmio e líder de turma também não possuem módulos específicos implementados.</p>
+<p>O Django Admin possui autenticação própria baseada no sistema interno do Django. A conta administrativa criada por <code>createsuperuser</code> não é automaticamente a mesma identidade institucional recebida pelo SUAP.</p>
+<h2 id="interface-e-arquivos-estaticos">Interface e arquivos estáticos</h2>
+<p>O front-end utiliza templates Django e JavaScript convencional. Não foi identificado framework SPA, como React, no código analisado.</p>
+<p>Bibliotecas externas carregadas por CDN:</p>
+<ul>
+<li>Bootstrap 5.3.8;</li>
+<li>Font Awesome 6.4.2;</li>
+<li>fonte Inter, disponibilizada pelo Google Fonts.</li>
+</ul>
+<p>Principais arquivos JavaScript:</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Arquivo</th>
+<th style="text-align:left">Responsabilidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left"><code>static/intelif/js/public.js</code></td>
+<td style="text-align:left">Interações da página pública.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>static/intelif/js/dashboard.js</code></td>
+<td style="text-align:left">Interações e atualizações do dashboard.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>static/intelif/js/materias.js</code></td>
+<td style="text-align:left">Interações da área de matérias, tópicos e conteúdos.</td>
+</tr>
+<tr>
+<td style="text-align:left"><code>static/intelif/js/evento-form.js</code></td>
+<td style="text-align:left">Interações do formulário de eventos.</td>
+</tr>
+</tbody>
+</table>
+<p>Principais folhas de estilo:</p>
+<ul>
+<li><code>landing.css</code>: página pública;</li>
+<li><code>dashboard.css</code>: estrutura da área autenticada;</li>
+<li><code>materias.css</code>: listagem de matérias;</li>
+<li><code>materia-detalhes.css</code>: detalhes, tópicos e conteúdos;</li>
+<li><code>calendar.css</code>: calendário;</li>
+<li><code>forms.css</code>: formulários;</li>
+<li><code>profile.css</code>: perfil;</li>
+<li><code>login.css</code>: autenticação.</li>
+</ul>
+<p>As views de tópicos, conteúdos, edição de matérias e eventos podem retornar JSON quando a requisição é enviada com o cabeçalho <code>X-Requested-With: XMLHttpRequest</code>. O JavaScript utiliza essas respostas para atualizar partes da interface sem recarregar toda a página.</p>
+<h2 id="validacoes-e-limites-de-arquivos">Validações e limites de arquivos</h2>
+<table>
+<thead>
+<tr>
+<th style="text-align:left">Tipo de arquivo/campo</th>
+<th style="text-align:left">Validação identificada</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:left">Foto de perfil</td>
+<td style="text-align:left">JPG, JPEG ou PNG; máximo de 2 MB; validação da assinatura básica do arquivo.</td>
+</tr>
+<tr>
+<td style="text-align:left">Imagem do ícone da matéria</td>
+<td style="text-align:left">PNG, JPG, JPEG ou SVG; máximo de 2 MB.</td>
+</tr>
+<tr>
+<td style="text-align:left">Conteúdo do tipo arquivo</td>
+<td style="text-align:left">PDF, DOC, DOCX, PPT, PPTX, XLS, XLSX, ODT, ODS, ODP, TXT, MD, PNG, JPG ou JPEG.</td>
+</tr>
+<tr>
+<td style="text-align:left">Conteúdo do tipo link</td>
+<td style="text-align:left">Campo URL do Django.</td>
+</tr>
+<tr>
+<td style="text-align:left">Cor da matéria</td>
+<td style="text-align:left">Formato hexadecimal <code>#RRGGBB</code>.</td>
+</tr>
+</tbody>
+</table>
+<p>Na configuração Docker, o Nginx define <code>client_max_body_size 10M</code>. Esse limite se aplica ao corpo da requisição HTTP e pode restringir uploads mesmo quando o formulário não estabelece um limite específico para o arquivo de conteúdo.</p>
+<h2 id="implantacao-com-docker-compose">Implantação com Docker Compose</h2>
+<p>O repositório contém uma configuração de implantação com três serviços:</p>
+<ul>
+<li><code>db</code>: PostgreSQL 18;</li>
+<li><code>web</code>: aplicação Django executada por Gunicorn;</li>
+<li><code>nginx</code>: proxy reverso e servidor de arquivos estáticos e de mídia.</li>
+</ul>
+<h3 id="1-preparando-o-ambiente">1. Preparando o ambiente</h3>
+<p>Instale Docker Desktop ou Docker Engine com o plugin Docker Compose.</p>
+<p>Crie o arquivo <code>.env</code> na raiz e configure as variáveis de produção:</p>
+<pre><code>SUAP_CLIENT_ID=SEU_CLIENT_ID_SUAP
+SUAP_CLIENT_SECRET=SEU_CLIENT_SECRET_SUAP
+
+GOOGLE_CLIENT_ID=SEU_CLIENT_ID_GOOGLE
+GOOGLE_CLIENT_SECRET=SEU_CLIENT_SECRET_GOOGLE
+
+DEBUG=False
+SECRET_KEY=CHAVE_FORTE_E_PRIVADA
+ALLOWED_HOSTS=SEU_DOMINIO_OU_IP
+DB_ENGINE=postgresql
+DB_NAME=intelif
+DB_USER=intelif
+DB_PASSWORD=SENHA_FORTE_DO_BANCO
+</code></pre>
+<p>Não utilize os marcadores literalmente. Configure os valores reais e mantenha o arquivo <code>.env</code> fora do versionamento.</p>
+<h3 id="2-construindo-e-iniciando-os-servicos">2. Construindo e iniciando os serviços</h3>
+<p>Na raiz do projeto:</p>
+<pre><code class="language-sh">docker compose up --build -d
+</code></pre>
+<p>O Compose inicia o PostgreSQL, aguarda o healthcheck do banco e, em seguida, inicia a aplicação Web e o Nginx.</p>
+<h3 id="3-o-que-o-conteiner-web-executa">3. O que o contêiner Web executa</h3>
+<p>O <code>entrypoint.sh</code> realiza automaticamente:</p>
+<ol>
+<li><code>python manage.py migrate --noinput</code>;</li>
+<li><code>python manage.py collectstatic --noinput</code>;</li>
+<li>inicialização do Gunicorn em <code>0.0.0.0:8000</code>, com três workers.</li>
+</ol>
+<h3 id="4-acessando-a-aplicacao">4. Acessando a aplicação</h3>
+<p>O Nginx publica a porta 80 do contêiner para a porta 80 do host. Em uma máquina local, o endereço é:</p>
+<pre><code>http://127.0.0.1/
+</code></pre>
+<p>Em um servidor, utilize o domínio ou IP configurado, desde que <code>ALLOWED_HOSTS</code>, DNS e regras de rede estejam corretos.</p>
+<p>A configuração Nginx presente no repositório escuta HTTP na porta 80. Ela não configura, por si só, certificados TLS/HTTPS. Em produção, configure HTTPS por meio de uma camada de proxy ou serviço de terminação TLS apropriado antes de disponibilizar o sistema publicamente.</p>
+<h3 id="5-consultando-os-logs">5. Consultando os logs</h3>
+<pre><code class="language-sh">docker compose logs -f web
+</code></pre>
+<p>Para acompanhar todos os serviços:</p>
+<pre><code class="language-sh">docker compose logs -f
+</code></pre>
+<h3 id="6-parando-os-servicos">6. Parando os serviços</h3>
+<pre><code class="language-sh">docker compose down
+</code></pre>
+<p>Esse comando remove os contêineres e mantém os volumes nomeados. <strong>Não utilize <code>docker compose down -v</code> em um ambiente com dados que precisam ser preservados</strong>, pois a opção <code>-v</code> também remove os volumes, incluindo o volume do PostgreSQL.</p>
+<h2 id="testes-e-verificacao">Testes e verificação</h2>
+<p>Os arquivos <code>tests.py</code> das aplicações <code>usuarios</code>, <code>materias</code> e <code>eventos</code> ainda contêm apenas a estrutura inicial do Django (<code>TestCase</code>) e não apresentam casos de teste implementados no pacote analisado.</p>
+<p>Para executar os testes que venham a ser adicionados:</p>
+<pre><code class="language-sh">python manage.py test
+</code></pre>
+<p>Para verificar a configuração do projeto:</p>
+<pre><code class="language-sh">python manage.py check
+</code></pre>
+<p>Para aplicar alterações de modelos durante o desenvolvimento:</p>
+<pre><code class="language-sh">python manage.py makemigrations
+python manage.py migrate
+</code></pre>
+<p>Antes de criar migrações, confira se a alteração realmente modifica o modelo e revise os arquivos gerados.</p>
+<h2 id="problemas-comuns">Problemas comuns</h2>
+<ul>
+<li><strong><code>python</code> ou <code>py</code> não foi encontrado:</strong> instale Python 3.11 e habilite sua inclusão no <code>PATH</code>. Feche e reabra o terminal.</li>
+<li><strong>O ambiente virtual não ativa no PowerShell:</strong> tente <code>.\.venv\Scripts\Activate.ps1</code> em um terminal PowerShell. Se a política de execução bloquear o script, utilize o Prompt de Comando ou consulte as regras de execução da máquina.</li>
+<li><strong>Dependências não são instaladas:</strong> confirme que o ambiente virtual está ativado e execute <code>python -m pip install --upgrade pip</code>; depois repita <code>pip install -r requirements.txt</code>.</li>
+<li><strong>Arquivo <code>.env</code> não encontrado:</strong> confirme que ele está na mesma pasta de <code>manage.py</code> e que foi nomeado exatamente <code>.env</code>, sem extensão adicional.</li>
+<li><strong>Login SUAP retorna erro de redirecionamento:</strong> verifique <code>SUAP_CLIENT_ID</code>, <code>SUAP_CLIENT_SECRET</code> e se o callback <code>http://127.0.0.1:8000/usuarios/callback/</code> está cadastrado no cliente OAuth. A origem (<code>localhost</code> ou <code>127.0.0.1</code>) deve coincidir com a utilizada no navegador.</li>
+<li><strong>O callback SUAP retorna erro ao consultar dados:</strong> confira a autorização do cliente OAuth e a disponibilidade da API institucional. O código consulta <code>rh/meus-dados</code>, o calendário acadêmico e os diários do período identificado.</li>
+<li><strong>Nenhuma matéria aparece após o login:</strong> verifique se o SUAP retornou diários para o período consultado. O código procura o calendário do ano atual e do anterior, considerando a etapa <code>/1/</code>; se não encontrar um período vigente, a sincronização retorna uma lista vazia.</li>
+<li><strong>Google Classroom não conecta:</strong> confira <code>GOOGLE_CLIENT_ID</code>, <code>GOOGLE_CLIENT_SECRET</code>, o callback <code>/usuarios/google/callback/</code>, os escopos autorizados e se a conta consta como usuária de teste quando o consentimento estiver nesse modo.</li>
+<li><strong>Atividades do Classroom não aparecem:</strong> a sincronização considera cursos ativos e atividades publicadas que possuam data de entrega. Tente a sincronização completa na página de perfil.</li>
+<li><strong>Erro <code>DisallowedHost</code>:</strong> inclua o host usado no navegador em <code>ALLOWED_HOSTS</code>, separando vários hosts por vírgulas.</li>
+<li><strong>Erro de conexão PostgreSQL no Docker:</strong> confirme se <code>DB_NAME</code>, <code>DB_USER</code> e <code>DB_PASSWORD</code> estão preenchidos e se <code>DB_ENGINE=postgresql</code>. O código espera o serviço <code>db</code> na porta <code>5432</code>.</li>
+<li><strong>Tabelas inexistentes:</strong> execute <code>python manage.py migrate</code> no ambiente local ou consulte os logs do contêiner Web; o <code>entrypoint.sh</code> aplica migrações automaticamente no Docker.</li>
+<li><strong>Arquivos enviados não abrem:</strong> confirme que o arquivo ainda existe em <code>MEDIA_ROOT</code>, que a sessão está ativa e que o arquivo pertence a uma matéria do usuário autenticado. Em Docker, verifique o volume <code>media_volume</code> e a configuração do Nginx.</li>
+<li><strong>Estáticos não carregam em produção:</strong> execute <code>collectstatic</code> e confira o volume <code>static_volume</code> e o alias <code>/static/</code> do Nginx. O <code>entrypoint.sh</code> executa a coleta ao iniciar o contêiner Web.</li>
+<li><strong>O <code>/admin/</code> não aceita o login SUAP:</strong> o Django Admin utiliza as contas administrativas internas do Django. Crie um superusuário com <code>python manage.py createsuperuser</code>; ele é independente do registro acadêmico criado no login SUAP.</li>
+</ul>
+<p>O modelo <code>Evento</code> já contém campos de visibilidade e turma, mas a view atual de criação define a visibilidade como pessoal. O manual não deve tratar eventos coletivos como funcionalidade disponível até que o fluxo correspondente seja implementado.</p>
+<h2 id="referencias-tecnicas-do-projeto">Referências técnicas do projeto</h2>
+<ul>
+<li>Documentação Django: <a href="https://docs.djangoproject.com/">https://docs.djangoproject.com/</a></li>
+<li>Documentação Authlib: <a href="https://docs.authlib.org/">https://docs.authlib.org/</a></li>
+<li>Documentação da API SUAP: <a href="https://suap.ifrn.edu.br/api/docs/">https://suap.ifrn.edu.br/api/docs/</a></li>
+<li>Documentação da API Google Classroom: <a href="https://developers.google.com/classroom">https://developers.google.com/classroom</a></li>
+<li>Documentação Bootstrap: <a href="https://getbootstrap.com/docs/">https://getbootstrap.com/docs/</a></li>
+<li>Manual Docker Compose: <a href="https://docs.docker.com/compose/">https://docs.docker.com/compose/</a></li>
+</ul>
+<hr/>
+<p><strong>Projeto:</strong> IntelIF — Sistema Web para Organização e Acompanhamento da Rotina Acadêmica.<br/>
+<strong>Integrantes:</strong> Lucas Thierry Araújo Vicente e Matheus Fabrício de Souza.<br/>
+<strong>Instituição:</strong> IFRN — Campus São Paulo do Potengi.</p>
+</article>
+    <p class="footer-note">IntelIF · Manual Técnico · Documento de referência do projeto</p>
+  </main>
+</div>
+<script>
+const menuButton=document.getElementById('menuButton');
+const sidebar=document.getElementById('sidebar');
+menuButton.addEventListener('click',()=>{
+  const opened=sidebar.classList.toggle('open');
+  menuButton.setAttribute('aria-expanded',String(opened));
+});
+sidebar.querySelectorAll('a').forEach(link=>link.addEventListener('click',()=>{
+  sidebar.classList.remove('open');
+  menuButton.setAttribute('aria-expanded','false');
+}));
+</script>
+</body>
+</html>

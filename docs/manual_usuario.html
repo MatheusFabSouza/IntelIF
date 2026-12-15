@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Manual do usuário do IntelIF — Sistema Web para Organização e Acompanhamento da Rotina Acadêmica.">
+<title>Manual do Usuário | IntelIF</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --green: #0ca45b; --green-dark: #087d49; --green-soft: #eaf8f0;
+  --ink: #202a35; --muted: #687481; --line: #e6e9ed; --surface: #fff;
+  --page: #f5f7f8; --sidebar: 286px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 28px; }
+body { margin: 0; background: var(--page); color: var(--ink); font-family: Inter, Arial, sans-serif; }
+.topbar {
+  height: 64px; position: sticky; top: 0; z-index: 20; display: flex; align-items: center;
+  justify-content: space-between; padding: 0 34px; background: #fff; border-bottom: 1px solid var(--line);
+}
+.brand { display:flex; align-items:center; gap:10px; color:var(--green-dark); font-weight:800; letter-spacing:-.4px; }
+.brand-mark { width:28px; height:28px; border-radius:9px; display:grid; place-items:center; color:#fff; background:var(--green); font-size:15px; }
+.top-label { color:var(--muted); font-size:12px; font-weight:600; }
+.layout { display:grid; grid-template-columns:var(--sidebar) minmax(0, 1fr); max-width:1500px; margin:0 auto; }
+.sidebar {
+  position: sticky; top:64px; height:calc(100vh - 64px); overflow:auto; padding:28px 18px;
+  background:#fff; border-right:1px solid var(--line);
+}
+.side-title { margin:0 10px 14px; color:#9aa3ad; font-size:10px; font-weight:800; letter-spacing:1.2px; text-transform:uppercase; }
+.toc { display:flex; flex-direction:column; gap:4px; }
+.toc a { color:#596572; text-decoration:none; font-size:12px; line-height:1.45; padding:9px 11px; border-radius:7px; transition:.15s; }
+.toc a:hover { background:var(--green-soft); color:var(--green-dark); }
+main { min-width:0; padding:42px clamp(22px, 5vw, 76px) 90px; }
+.document { max-width:920px; margin:0 auto; background:#fff; border:1px solid var(--line); border-radius:13px; padding:clamp(26px, 4vw, 58px); box-shadow:0 5px 22px rgba(22,35,48,.035); }
+.document > h1:first-child { margin-top:0; padding-bottom:22px; border-bottom:1px solid var(--line); color:#17232d; font-size:clamp(27px,3vw,36px); letter-spacing:-1.2px; }
+h2 { margin:48px 0 18px; padding-bottom:11px; border-bottom:1px solid var(--line); color:var(--green-dark); font-size:23px; letter-spacing:-.55px; }
+h3 { margin:30px 0 12px; color:#263541; font-size:17px; }
+h4 { margin:22px 0 9px; font-size:15px; }
+p, li { color:#46525e; font-size:14px; line-height:1.8; }
+p { margin:12px 0; }
+li { padding-left:3px; margin:4px 0; }
+ul, ol { padding-left:23px; }
+a { color:var(--green-dark); }
+strong { color:#263541; }
+blockquote { margin:20px 0; padding:13px 18px; border-left:3px solid var(--green); border-radius:0 7px 7px 0; background:var(--green-soft); }
+blockquote p { margin:4px 0; }
+table { width:100%; border-collapse:collapse; margin:20px 0 26px; font-size:13px; display:block; overflow-x:auto; }
+th, td { border:1px solid var(--line); padding:11px 13px; text-align:left; vertical-align:top; min-width:115px; }
+th { background:#f5f8f6; color:#263541; font-weight:700; }
+td { color:#4d5965; line-height:1.65; }
+code { padding:2px 5px; border-radius:4px; background:#f1f4f5; color:#b33a58; font-family:Consolas,monospace; font-size:.9em; overflow-wrap:anywhere; }
+pre { padding:16px; border-radius:8px; background:#18232b; color:#e7f0ed; overflow:auto; }
+pre code { padding:0; color:inherit; background:none; }
+hr { margin:34px 0; border:0; border-top:1px solid var(--line); }
+.document img { display:block; max-width:100%; height:auto; margin:18px auto 8px; border:1px solid var(--line); border-radius:8px; }
+.document img + br { display:none; }
+.document figure { margin:22px 0; }
+.document h2:first-of-type { margin-top:30px; }
+.footer-note { margin:22px auto 0; max-width:920px; text-align:center; color:#8a949e; font-size:11px; }
+.menu-button { display:none; border:1px solid var(--line); background:#fff; border-radius:7px; padding:7px 10px; color:#34414d; }
+@media (max-width:900px) {
+  .layout { grid-template-columns:1fr; }
+  .sidebar { display:none; position:fixed; z-index:30; top:64px; left:0; width:min(86vw,320px); box-shadow:10px 12px 30px rgba(0,0,0,.12); }
+  .sidebar.open { display:block; }
+  .menu-button { display:block; }
+  .topbar { padding:0 16px; }
+  main { padding:22px 12px 55px; }
+  .document { padding:25px 20px; border-radius:9px; }
+}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div style="display:flex;align-items:center;gap:13px">
+    <button class="menu-button" id="menuButton" aria-label="Abrir sumário">☰</button>
+    <div class="brand"><span>IntelIF</span></div>
+  </div>
+  <div class="top-label">MANUAL DO USUÁRIO</div>
+</header>
+<div class="layout">
+  <aside class="sidebar" id="sidebar">
+    <p class="side-title">Neste manual</p>
+    <nav class="toc"><a href="#neste-manual">Neste manual</a>
+<a href="#1-apresentação">1. Apresentação</a>
+<a href="#2-o-que-está-disponível-no-intelif">2. O que está disponível no INTELIF</a>
+<a href="#3-perfis-e-permissões">3. Perfis e permissões</a>
+<a href="#o-tipo-de-vínculo-recebido-do-suap-é-armazenado-e-apresentado-no-perfil-entretanto-nesta-versão-do-código-não-há-áreas-separadas-ou-um-conjunto-de-permissões-distinto-para-aluno-professorservidor-e-gestor-a-navegação-disponível-após-o-login-é-essencialmente-a-mesma-para-os-usuários-autenticados">O tipo de vínculo recebido do SUAP é armazenado e apresentado no perfil. Entretanto, nesta versão do código, não há áreas separadas ou um conjunto de permissões distinto para aluno, professor/servidor e gestor. A navegação disponível após o login é essencialmente a mesma para os usuários autenticados.</a>
+<a href="#4-primeiro-acesso">4. Primeiro acesso</a>
+<a href="#5-conhecendo-a-interface">5. Conhecendo a interface</a>
+<a href="#6-dashboard">6. Dashboard</a>
+<a href="#7-matérias">7. Matérias</a>
+<a href="#8-tópicos-e-conteúdos">8. Tópicos e conteúdos</a>
+<a href="#9-calendário-e-eventos">9. Calendário e eventos</a>
+<a href="#10-integração-com-o-google-classroom">10. Integração com o Google Classroom</a>
+<a href="#11-perfil-do-usuário">11. Perfil do usuário</a>
+<a href="#12-sair-do-sistema">12. Sair do sistema</a>
+<a href="#13-mensagens-e-solução-de-problemas">13. Mensagens e solução de problemas</a>
+<a href="#14-perguntas-frequentes">14. Perguntas frequentes</a>
+<a href="#15-páginas-e-telas-do-projeto">15. Páginas e telas do projeto</a>
+<a href="#16-funcionalidades-previstas-mas-ainda-não-disponíveis">16. Funcionalidades previstas, mas ainda não disponíveis</a></nav>
+  </aside>
+  <main>
+    <article class="document"><h1>Manual do Usuário — IntelIF</h1>
+<h2 id="neste-manual">Neste manual</h2>
+<ol>
+<li><a href="#1-apresentacao">Apresentação</a></li>
+<li><a href="#2-o-que-esta-disponivel-atualmente">O que está disponível atualmente</a></li>
+<li><a href="#3-perfis-e-permissoes">Perfis e permissões</a></li>
+<li><a href="#4-primeiro-acesso">Primeiro acesso</a></li>
+<li><a href="#5-conhecendo-a-interface">Conhecendo a interface</a></li>
+<li><a href="#6-dashboard">Dashboard</a></li>
+<li><a href="#7-materias">Matérias</a></li>
+<li><a href="#8-topicos-e-conteudos">Tópicos e conteúdos</a></li>
+<li><a href="#9-calendario-e-eventos">Calendário e eventos</a></li>
+<li><a href="#10-integracao-com-o-google-classroom">Integração com o Google Classroom</a></li>
+<li><a href="#11-perfil-do-usuario">Perfil do usuário</a></li>
+<li><a href="#12-sair-do-sistema">Sair do sistema</a></li>
+<li><a href="#13-mensagens-e-solucao-de-problemas">Mensagens e solução de problemas</a></li>
+<li><a href="#14-perguntas-frequentes">Perguntas frequentes</a></li>
+<li><a href="#15-paginas-e-telas-do-projeto">Páginas e telas do projeto</a></li>
+<li><a href="#16-funcionalidades-previstas-mas-ainda-nao-disponiveis">Funcionalidades previstas, mas ainda não disponíveis</a></li>
+</ol>
+<hr />
+<h2 id="1-apresentação">1. Apresentação</h2>
+<p>O <strong>IntelIF</strong> é uma plataforma Web desenvolvida para auxiliar estudantes do Instituto Federal de Educação, Ciência e Tecnologia do Rio Grande do Norte (IFRN) na organização da rotina acadêmica. O sistema reúne, em um mesmo ambiente, informações institucionais obtidas por integração, matérias, tópicos, conteúdos, arquivos, anotações, eventos e atividades do Google Classroom.</p>
+<p>A proposta é reduzir a dispersão de informações entre diferentes ferramentas e facilitar o acompanhamento de aulas, materiais e prazos.</p>
+<p>Com o IntelIF, o usuário autenticado pode:</p>
+<ul>
+<li>entrar utilizando sua conta institucional do SUAP;</li>
+<li>consultar as matérias e os professores vinculados à sua conta;</li>
+<li>visualizar horários e a próxima aula de cada matéria, quando essas informações estiverem disponíveis;</li>
+<li>personalizar a aparência das matérias, alterando cor, ícone e descrição pessoal;</li>
+<li>criar tópicos dentro de uma matéria;</li>
+<li>adicionar arquivos, links e anotações aos tópicos;</li>
+<li>organizar conteúdos por período ou bimestre e filtrá-los por tipo, data e texto;</li>
+<li>criar eventos pessoais e consultá-los em uma lista ou calendário;</li>
+<li>conectar o Google Classroom e sincronizar atividades publicadas que possuam data de entrega;</li>
+<li>consultar informações pessoais e acadêmicas disponibilizadas pelo SUAP.</li>
+</ul>
+<p>O IntelIF complementa os serviços institucionais. Ele não substitui o SUAP nem o Google Classroom: utiliza informações disponibilizadas por esses serviços e oferece recursos próprios para organizá-las.</p>
+<blockquote>
+<p><strong>Endereço de acesso:</strong> <a href="http://intelif.spaincentral.cloudapp.azure.com/">http://intelif.spaincentral.cloudapp.azure.com/</a><br />
+Em uma execução local de desenvolvimento, o endereço padrão é <code>http://127.0.0.1:8000/</code>, desde que o servidor Django esteja em execução.</p>
+</blockquote>
+<hr />
+<h2 id="2-o-que-está-disponível-no-intelif">2. O que está disponível no INTELIF</h2>
+<p>Esta versão do manual descreve as telas e funcionalidades encontradas no código-fonte analisado.</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Área</th>
+  <th style="text-align:left">O que o usuário consegue fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">Página pública</td>
+  <td style="text-align:left">Conhecer a proposta, consultar as funcionalidades apresentadas e acessar a tela de login.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Autenticação</td>
+  <td style="text-align:left">Entrar por meio do SUAP. Não existe cadastro local com e-mail e senha.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Dashboard</td>
+  <td style="text-align:left">Visualizar um resumo dos próximos compromissos, calendário semanal, matérias e atalhos.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Matérias</td>
+  <td style="text-align:left">Consultar matérias sincronizadas com o SUAP, pesquisar e filtrar por próxima aula.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Personalização de matéria</td>
+  <td style="text-align:left">Alterar cor, ícone, imagem do ícone e descrição pessoal da matéria.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Tópicos</td>
+  <td style="text-align:left">Criar, editar e excluir tópicos de uma matéria.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Conteúdos</td>
+  <td style="text-align:left">Adicionar, editar e excluir arquivos, links e anotações dentro dos tópicos.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Filtros de conteúdo</td>
+  <td style="text-align:left">Filtrar por data de adição, período, tipo e texto pesquisado.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Calendário</td>
+  <td style="text-align:left">Consultar eventos próprios e atividades sincronizadas do Google Classroom.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Eventos</td>
+  <td style="text-align:left">Criar, editar e excluir eventos pessoais.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Google Classroom</td>
+  <td style="text-align:left">Conectar uma conta Google e sincronizar atividades publicadas que tenham data de entrega.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Perfil</td>
+  <td style="text-align:left">Consultar dados sincronizados com o SUAP, alterar a foto e gerenciar a conexão com o Classroom.</td>
+</tr>
+</tbody>
+</table>
+<p>As funcionalidades apresentadas na página pública podem descrever objetivos mais amplos do projeto. A seção <a href="#16-funcionalidades-previstas-mas-ainda-nao-disponiveis">16. Funcionalidades previstas, mas ainda não disponíveis</a> informa quais itens do planejamento ainda não possuem telas ou operações implementadas nesta versão.</p>
+<hr />
+<h2 id="3-perfis-e-permissões">3. Perfis e permissões</h2>
+<h3 id="visitante">Visitante</h3>
+<p>É a pessoa que ainda não entrou no sistema. Pode:</p>
+<ul>
+<li>acessar a página pública do IntelIF;</li>
+<li>conhecer a proposta e as funcionalidades apresentadas;</li>
+<li>consultar as dúvidas frequentes da página pública;</li>
+<li>abrir a tela de autenticação.</li>
+</ul>
+<p>Para utilizar o dashboard, as matérias, o calendário, os eventos e o perfil, é necessário autenticar-se pelo SUAP.</p>
+<h3 id="usuário-autenticado">Usuário autenticado</h3>
+<p>Após a autenticação, o IntelIF armazena os dados institucionais necessários à utilização do sistema. O usuário passa a ter acesso às áreas disponíveis na navegação principal:</p>
+<ul>
+<li>Home;</li>
+<li>Matérias;</li>
+<li>Calendário;</li>
+<li>Perfil.</li>
+</ul>
+<h3 id="o-tipo-de-vínculo-recebido-do-suap-é-armazenado-e-apresentado-no-perfil-entretanto-nesta-versão-do-código-não-há-áreas-separadas-ou-um-conjunto-de-permissões-distinto-para-aluno-professorservidor-e-gestor-a-navegação-disponível-após-o-login-é-essencialmente-a-mesma-para-os-usuários-autenticados">O tipo de vínculo recebido do SUAP é armazenado e apresentado no perfil. Entretanto, nesta versão do código, não há áreas separadas ou um conjunto de permissões distinto para aluno, professor/servidor e gestor. A navegação disponível após o login é essencialmente a mesma para os usuários autenticados.</h3>
+<h2 id="4-primeiro-acesso">4. Primeiro acesso</h2>
+<h3 id="41-abrir-a-página-inicial">4.1 Abrir a página inicial</h3>
+<ol>
+<li>Abra o endereço de acesso do IntelIF no navegador.</li>
+<li>Na página pública, consulte a apresentação do sistema.</li>
+<li>Clique em <strong>Entrar</strong> ou no botão principal de acesso para abrir a tela de autenticação.</li>
+</ol>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-10 223332.png" alt="" /><br />
+Página inicial do site<br />
+<p><strong>Resultado esperado:</strong> a página de login apresenta a opção <strong>Entrar com SUAP</strong> e <strong>Tela de autorização do SUAP.</strong></p>
+<h3 id="42-entrar-com-o-suap">4.2 Entrar com o SUAP</h3>
+<ol>
+<li>Na tela de login, leia as orientações sobre o acesso institucional.</li>
+<li>Clique em <strong>Entrar com SUAP</strong>.</li>
+<li>O navegador será redirecionado para o ambiente de autenticação do SUAP.</li>
+<li>Informe suas credenciais diretamente no ambiente institucional.</li>
+<li>Autorize o acesso solicitado, caso a tela do SUAP apresente essa etapa.</li>
+<li>Aguarde o retorno automático ao IntelIF.</li>
+</ol>
+<p>O IntelIF não possui cadastro público com e-mail e senha. A autenticação principal utiliza a conta institucional do SUAP. A senha deve ser informada no ambiente oficial de autenticação, e não em um formulário criado pelo IntelIF.</p>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-10 223436.png" alt="Figura 2 — Tela de autenticação via SUAP" />
+<h3 id="43-o-que-acontece-depois-do-login">4.3 O que acontece depois do login</h3>
+<p>Após a autenticação, o sistema:</p>
+<ol>
+<li>recebe os dados de identificação disponibilizados pelo SUAP;</li>
+<li>cria ou atualiza o registro local do usuário;</li>
+<li>armazena informações como nome, e-mail, matrícula, tipo de vínculo e campus;</li>
+<li>consulta os diários acadêmicos disponíveis para a integração;</li>
+<li>sincroniza matérias, professores e horários;</li>
+<li>direciona o usuário para a página inicial autenticada.</li>
+</ol>
+<p>A quantidade de matérias exibidas depende das informações disponibilizadas pelo SUAP e das permissões concedidas à integração.</p>
+<h3 id="44-se-o-login-não-funcionar">4.4 Se o login não funcionar</h3>
+<ul>
+<li>Confira se as credenciais institucionais estão corretas.</li>
+<li>Verifique se o SUAP está disponível.</li>
+<li>Se a página de autorização apresentar erro, tente iniciar o acesso novamente pela página de login do IntelIF.</li>
+<li>Se o problema persistir, entre em contato com a equipe responsável pela instalação do sistema.</li>
+</ul>
+<p>O IntelIF não oferece recuperação de senha própria. Problemas relacionados à senha institucional devem ser resolvidos pelos canais oficiais do SUAP.</p>
+<hr />
+<h2 id="5-conhecendo-a-interface">5. Conhecendo a interface</h2>
+<h3 id="51-página-pública">5.1 Página pública</h3>
+<p>A página pública apresenta:</p>
+<ul>
+<li>a identidade visual do IntelIF;</li>
+<li>uma breve apresentação da plataforma;</li>
+<li>a seção <strong>Funcionalidades</strong>;</li>
+<li>a seção <strong>Sobre</strong>;</li>
+<li>a seção <strong>Dúvidas</strong>;</li>
+<li>o botão <strong>Entrar</strong>.</li>
+</ul>
+<p>As opções do menu levam às respectivas seções da própria página. O botão <strong>Entrar</strong> abre a tela de autenticação.</p>
+<h3 id="52-área-autenticada">5.2 Área autenticada</h3>
+<p>Depois do login, o sistema apresenta uma área com menu lateral e barra superior.</p>
+<p>O menu lateral contém:</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Opção</th>
+  <th style="text-align:left">Finalidade</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left"><strong>Home</strong></td>
+  <td style="text-align:left">Abre o dashboard com o resumo da rotina acadêmica com Calendário, acesso rápido a funcionalidades, matérias e próximas atividades do google sala de aula (Google Classroom) onde o usuário deve se conectar para receber os dados no site</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Matérias</strong></td>
+  <td style="text-align:left">Apresenta as disciplinas sincronizadas com o SUAP.</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Calendário</strong></td>
+  <td style="text-align:left">Abre a visualização mensal ou semanal dos eventos. Recebe dados de atividades proximas do Google Sala de Aula, quando feito Login (Conectar Google Classroom) e tambem pode criar seus próprios eventos.</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Perfil</strong></td>
+  <td style="text-align:left">Exibe dados pessoais e acadêmicos e as opções de integração com Google Classroom</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Sair</strong></td>
+  <td style="text-align:left">Encerra a sessão do usuário.</td>
+</tr>
+</tbody>
+</table>
+<p>Na barra superior, o atalho de calendário abre a agenda. O menu do perfil permite acessar a página de perfil, o calendário e a opção de saída.</p>
+<p>Em telas menores, o botão de menu permite abrir ou recolher a navegação lateral.</p>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-13 152405.png" alt="Figura 3 — Estrutura da área autenticada" />
+Tela home - Inicial do sistema</p>
+<hr />
+<h2 id="6-dashboard">6. Dashboard</h2>
+<p>O dashboard é a página inicial apresentada depois do login. Seu objetivo é reunir informações que ajudem o usuário a identificar os próximos compromissos e acessar rapidamente as áreas do sistema.</p>
+<h3 id="61-calendário-resumido">6.1 Calendário resumido</h3>
+<p>Na parte superior, o dashboard apresenta uma faixa com os próximos sete dias. Cada dia pode exibir:</p>
+<ul>
+<li>dia da semana;</li>
+<li>número do dia;</li>
+<li>eventos cadastrados no IntelIF;</li>
+<li>atividades sincronizadas do Google Classroom.</li>
+</ul>
+<p>Quando houver mais itens do que o espaço disponível na faixa, o sistema indica que existem outros compromissos naquele dia.</p>
+<p>Clique em <strong>Abrir calendário</strong> para acessar a visualização completa.</p>
+<h3 id="62-próximas-atividades">6.2 Próximas atividades</h3>
+<p>O painel <strong>Próximas Atividades</strong> reúne até cinco compromissos ordenados por data e horário. Podem aparecer:</p>
+<ul>
+<li>eventos criados no IntelIF;</li>
+<li>atividades sincronizadas do Google Classroom.</li>
+</ul>
+<p>As atividades do Classroom podem apresentar um link para abrir a atividade na plataforma original. Os eventos pessoais do IntelIF são exibidos como informações do calendário.</p>
+<p>Clique em <strong>Ver todas</strong> para abrir o calendário.</p>
+<h3 id="63-resumo">6.3 Resumo</h3>
+<p>O painel <strong>Resumo</strong> apresenta indicadores da conta:</p>
+<ul>
+<li><strong>Atividades futuras:</strong> quantidade de atividades do Classroom com data de entrega futura;</li>
+<li><strong>Matérias ativas:</strong> quantidade de matérias sincronizadas e associadas à conta;</li>
+<li><strong>Eventos nos próximos 30 dias:</strong> quantidade de eventos considerados pelo sistema nesse intervalo.</li>
+</ul>
+<p>O status da integração com o Google Classroom também aparece nesse painel. Quando a conta ainda não está conectada, é exibido o atalho <strong>Conectar</strong>.</p>
+<h3 id="64-minhas-matérias">6.4 Minhas Matérias</h3>
+<p>O dashboard apresenta até cinco matérias, com:</p>
+<ul>
+<li>nome da disciplina;</li>
+<li>professor ou professores vinculados;</li>
+<li>cor e ícone definidos para a matéria.</li>
+</ul>
+<p>Clique em <strong>Ver todas</strong> para abrir a lista completa de matérias.</p>
+<h3 id="65-acessos-rápidos">6.5 Acessos Rápidos</h3>
+<p>O painel de acessos rápidos oferece atalhos para:</p>
+<ul>
+<li>criar um novo evento;</li>
+<li>abrir o calendário completo;</li>
+<li>sincronizar atividades do Classroom;</li>
+<li>consultar o perfil e as integrações.</li>
+</ul>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 211506.png" alt="Figura 4 — Dashboard do IntelIF" /><br />
+<hr />
+<h2 id="7-matérias">7. Matérias</h2>
+<p>A seção <strong>Matérias</strong> reúne as disciplinas sincronizadas com os dados acadêmicos do SUAP. A lista apresenta cartões com informações resumidas de cada disciplina.</p>
+<h3 id="71-consultar-as-matérias">7.1 Consultar as matérias</h3>
+<ol>
+<li>Abra <strong>Matérias</strong> no menu lateral.</li>
+<li>Aguarde o carregamento dos cartões.</li>
+<li>Localize a disciplina desejada pelo nome.</li>
+<li>Clique em <strong>Ver detalhes</strong> para abrir a página da matéria.</li>
+</ol>
+<p>Cada cartão pode apresentar:</p>
+<ul>
+<li>nome da disciplina;</li>
+<li>professor ou professores;</li>
+<li>próxima aula, quando houver horário disponível;</li>
+<li>status definido pelo usuário;</li>
+<li>indicação de atividades, que nesta versão ainda não apresenta uma contagem calculada.</li>
+</ul>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-13 154426.png" alt="Figura 5 — Tela de Matérias" />
+Tela Matérias (Minhas Matérias)</p>
+<h3 id="72-pesquisar-uma-matéria">7.2 Pesquisar uma matéria</h3>
+<ol>
+<li>Abra a seção <strong>Matérias</strong>.</li>
+<li>Clique no campo <strong>Buscar matéria...</strong>.</li>
+<li>Digite parte do nome da disciplina.</li>
+<li>A lista será filtrada conforme o texto digitado.</li>
+</ol>
+<p>A pesquisa é feita na própria tela e considera o nome da matéria.</p>
+<h3 id="73-filtrar-pela-próxima-aula">7.3 Filtrar pela próxima aula</h3>
+<p>No botão de filtro, escolha uma das opções:</p>
+<ul>
+<li><strong>Todas:</strong> apresenta todas as matérias;</li>
+<li><strong>Com próxima aula:</strong> apresenta matérias com horário futuro identificado;</li>
+<li><strong>Sem próxima aula:</strong> apresenta matérias sem uma próxima aula calculada.</li>
+</ul>
+<p>O filtro não altera os dados acadêmicos. Ele apenas organiza a visualização dos cartões.</p>
+<h3 id="74-abrir-os-detalhes-de-uma-matéria">7.4 Abrir os detalhes de uma matéria</h3>
+<ol>
+<li>No cartão desejado, clique em <strong>Ver detalhes</strong>.</li>
+<li>A página apresenta o nome da disciplina e os professores.</li>
+<li>Consulte o status, a descrição pessoal, os tópicos e os conteúdos.</li>
+<li>Use os controles disponíveis para personalizar a matéria e organizar seus materiais.</li>
+</ol>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 212101.png" alt="Figura 6 — Detalhes de uma matéria" /><br />
+Matéria detalhada</p>
+<h3 id="75-alterar-o-status-da-matéria">7.5 Alterar o status da matéria</h3>
+<p>O IntelIF permite classificar a situação de acompanhamento de cada matéria. Na página de detalhes:</p>
+<ol>
+<li>Localize o campo <strong>Status da matéria</strong>.</li>
+<li>Selecione uma das opções:<ul>
+<li><strong>Bom</strong>;</li>
+<li><strong>Regular</strong>;</li>
+<li><strong>Ruim</strong>.</li>
+</ul>
+</li>
+<li>A alteração é enviada automaticamente e a página é atualizada.</li>
+</ol>
+<p>O status é uma classificação pessoal definida pelo usuário. Ele não representa uma nota oficial do SUAP nem é calculado automaticamente a partir do boletim.</p>
+<h3 id="76-personalizar-a-aparência-da-matéria">7.6 Personalizar a aparência da matéria</h3>
+<ol>
+<li>Abra a página de detalhes da matéria.</li>
+<li>Clique em <strong>Editar matéria</strong>.</li>
+<li>Escolha uma das cores disponíveis ou selecione uma cor personalizada.</li>
+<li>Se desejar, escreva uma descrição pessoal para a disciplina.</li>
+<li>Escolha um ícone da lista ou envie uma imagem.</li>
+<li>Clique em <strong>Salvar alterações</strong>.</li>
+</ol>
+<p>A personalização permite alterar:</p>
+<ul>
+<li>cor de identificação;</li>
+<li>descrição pessoal;</li>
+<li>ícone;</li>
+<li>imagem do ícone.</li>
+</ul>
+<p>A imagem do ícone aceita PNG, JPG, JPEG ou SVG, com limite de 2 MB. A personalização não altera o nome oficial da disciplina nem os dados do professor obtidos do SUAP.<br />
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 212350.png" alt="Figura 7 — Editar matéria" /><br />
+Tela de editar matéria</p>
+<hr />
+<h2 id="8-tópicos-e-conteúdos">8. Tópicos e conteúdos</h2>
+<p>Os tópicos permitem dividir os materiais de uma disciplina em partes menores. Dentro de cada tópico, o usuário pode armazenar arquivos, links e anotações.</p>
+<h3 id="81-criar-um-tópico">8.1 Criar um tópico</h3>
+<ol>
+<li>Abra a página de detalhes de uma matéria.</li>
+<li>Localize a seção <strong>Meus conteúdos</strong>.</li>
+<li>Clique em <strong>Novo tópico</strong>.</li>
+<li>Informe o nome do tópico.</li>
+<li>Clique em <strong>Criar tópico</strong>.</li>
+</ol>
+<p>O tópico será adicionado à matéria. A lista apresenta o título, a quantidade de conteúdos e a data de criação.</p>
+<p>Exemplos de organização:</p>
+<ul>
+<li>Introdução;</li>
+<li>Aula 01;</li>
+<li>Exercícios;</li>
+<li>Revisão para prova;</li>
+<li>Conteúdo do 1º bimestre.</li>
+</ul>
+<h3 id="82-abrir-e-recolher-um-tópico">8.2 Abrir e recolher um tópico</h3>
+<p>Clique no cabeçalho do tópico para expandir ou recolher sua área de conteúdos. Dentro dela, são exibidos os materiais associados e a opção <strong>Adicionar conteúdo</strong>.</p>
+<h3 id="83-editar-um-tópico">8.3 Editar um tópico</h3>
+<ol>
+<li>Localize o tópico.</li>
+<li>Clique no ícone de edição.</li>
+<li>Altere o nome.</li>
+<li>Clique em <strong>Salvar alterações</strong>.</li>
+</ol>
+<h3 id="84-excluir-um-tópico">8.4 Excluir um tópico</h3>
+<ol>
+<li>Localize o tópico.</li>
+<li>Clique no ícone de exclusão.</li>
+<li>Confira o nome do tópico na janela de confirmação.</li>
+<li>Clique em <strong>Excluir</strong> para confirmar ou em <strong>Cancelar</strong> para desistir.</li>
+</ol>
+<blockquote>
+<p><strong>Atenção:</strong> a exclusão de um tópico também remove os conteúdos vinculados a ele. Essa ação não deve ser realizada sem conferir o tópico selecionado.</p>
+</blockquote>
+<h3 id="85-adicionar-conteúdo">8.5 Adicionar conteúdo</h3>
+<ol>
+<li>Abra a matéria desejada.</li>
+<li>Expanda o tópico no qual deseja guardar o material.</li>
+<li>Clique em <strong>Adicionar conteúdo</strong>.</li>
+<li>Escolha o tipo:<ul>
+<li><strong>Arquivo</strong>;</li>
+<li><strong>Link</strong>;</li>
+<li><strong>Anotação</strong>.</li>
+</ul>
+</li>
+<li>Informe o título do conteúdo.</li>
+<li>Preencha o campo correspondente ao tipo escolhido.</li>
+<li>Se desejar, informe o <strong>Bimestre/Período</strong>.</li>
+<li>Clique em <strong>Adicionar conteúdo</strong> ou <strong>Salvar conteúdo</strong>, conforme a tela utilizada.</li>
+</ol>
+<h4>Arquivo</h4>
+<p>Selecione um arquivo do computador. O código da aplicação aceita as seguintes extensões:</p>
+<p><code>PDF</code>, <code>DOC</code>, <code>DOCX</code>, <code>PPT</code>, <code>PPTX</code>, <code>XLS</code>, <code>XLSX</code>, <code>ODT</code>, <code>ODS</code>, <code>ODP</code>, <code>TXT</code>, <code>MD</code>, <code>PNG</code>, <code>JPG</code> e <code>JPEG</code>.</p>
+<p>O arquivo é armazenado e associado ao tópico. A aplicação valida a extensão, mas não define, no formulário analisado, um limite de tamanho específico para esse conteúdo.</p>
+<h4>Link</h4>
+<p>Informe um endereço válido iniciado por <code>http://</code> ou <code>https://</code>. O título do conteúdo será exibido como link, que será aberto em outra aba do navegador.</p>
+<h4>Anotação</h4>
+<p>Escreva o texto que deseja guardar. A anotação será exibida na listagem do tópico, abaixo do título do conteúdo.</p>
+<h4>Bimestre/Período</h4>
+<p>O campo é opcional. Pode ser utilizado para identificar a etapa à qual o material pertence, por exemplo:</p>
+<ul>
+<li>1º Bimestre;</li>
+<li>2º Bimestre;</li>
+<li>1º Semestre;</li>
+<li>2026.1.</li>
+</ul>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 212817.png" alt="Figura 8 — Criar tópico" /><br />
+Adicionar novo tópico a matéria
+<img loading="lazy" src="./img/Captura de tela 2026-12-14 212949.png" alt="Figura 9 — Adicionar conteúdo" /><br />
+Adicionar conteúdo ao tópico da matéria</p>
+<h3 id="86-consultar-arquivos-links-e-anotações">8.6 Consultar arquivos, links e anotações</h3>
+<p>Cada item apresenta seu título, tipo e data de adição. Quando informado, também é exibido o período associado.</p>
+<ul>
+<li><strong>Arquivo:</strong> clique no título para abrir o arquivo em outra aba. O navegador pode exibi-lo diretamente ou oferecer a opção de download, dependendo do formato e das configurações do dispositivo.</li>
+<li><strong>Link:</strong> clique no título para abrir o endereço em outra aba.</li>
+<li><strong>Anotação:</strong> o texto é exibido diretamente na lista.</li>
+</ul>
+<h3 id="87-editar-um-conteúdo">8.7 Editar um conteúdo</h3>
+<ol>
+<li>Localize o conteúdo dentro do tópico.</li>
+<li>Clique no ícone de edição.</li>
+<li>Altere o título, o tipo ou os campos correspondentes.</li>
+<li>Se for um arquivo, selecione outro somente se desejar substituí-lo.</li>
+<li>Clique em <strong>Salvar conteúdo</strong>.</li>
+</ol>
+<h3 id="88-excluir-um-conteúdo">8.8 Excluir um conteúdo</h3>
+<ol>
+<li>Localize o conteúdo.</li>
+<li>Clique no ícone de exclusão.</li>
+<li>Confira o nome apresentado.</li>
+<li>Clique em <strong>Excluir</strong> para confirmar.</li>
+</ol>
+<p>Ao excluir um conteúdo do tipo arquivo, o arquivo associado também é removido do armazenamento da aplicação.</p>
+<h3 id="89-filtrar-conteúdos">8.9 Filtrar conteúdos</h3>
+<p>Na página de detalhes da matéria, o painel de filtros oferece:</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Filtro</th>
+  <th style="text-align:left">Como funciona</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left"><strong>Data</strong></td>
+  <td style="text-align:left">Localiza conteúdos pela data em que foram adicionados.</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Bimestre/Período</strong></td>
+  <td style="text-align:left">Apresenta conteúdos associados ao período escolhido.</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Tipo de conteúdo</strong></td>
+  <td style="text-align:left">Permite selecionar arquivo, link ou anotação.</td>
+</tr>
+<tr>
+  <td style="text-align:left"><strong>Buscar conteúdo</strong></td>
+  <td style="text-align:left">Procura texto no título, na anotação, no link, no nome do arquivo e no título do tópico.</td>
+</tr>
+</tbody>
+</table>
+<ol>
+<li>Preencha um ou mais filtros.</li>
+<li>Clique em <strong>Filtrar</strong>.</li>
+<li>Confira os tópicos e conteúdos correspondentes.</li>
+<li>Clique em <strong>Limpar</strong> para remover os critérios e voltar à listagem completa.</li>
+</ol>
+<blockquote>
+<p><strong>Resultado esperado:</strong> a página apresenta apenas os tópicos que possuem conteúdos correspondentes aos critérios selecionados. Se nenhum resultado for encontrado, altere os filtros ou limpe a pesquisa.</p>
+</blockquote>
+<hr />
+<h2 id="9-calendário-e-eventos">9. Calendário e eventos</h2>
+<p>O calendário reúne eventos cadastrados no IntelIF e atividades importadas do Google Classroom. Nesta versão, o usuário consegue gerenciar eventos pessoais; a criação de eventos compartilhados com turmas ou com todos os alunos ainda não está disponível pela interface comum.</p>
+<h3 id="91-abrir-o-calendário">9.1 Abrir o calendário</h3>
+<ol>
+<li>Clique em <strong>Calendário</strong> no menu lateral ou no atalho da barra superior.</li>
+<li>O sistema apresenta a visualização mensal.</li>
+<li>Use as setas para avançar ou voltar entre os meses.</li>
+<li>Clique em <strong>hoje</strong> para retornar à data atual.</li>
+<li>Escolha a visualização de <strong>mês</strong> ou <strong>semana</strong>, conforme necessário.</li>
+</ol>
+<h3 id="92-identificar-os-compromissos">9.2 Identificar os compromissos</h3>
+<p>O calendário pode apresentar:</p>
+<ul>
+<li>eventos pessoais cadastrados no IntelIF;</li>
+<li>atividades sincronizadas do Google Classroom.</li>
+</ul>
+<p>As atividades do Classroom possuem identificação visual própria. Ao clicar em uma delas, o sistema pode abrir o endereço da atividade na plataforma Google Classroom.</p>
+<p>Ao clicar em um evento criado pelo próprio usuário, o IntelIF abre a tela de edição correspondente.</p>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 213102.png" alt="Figura 9 — Calendário do IntelIF" />
+Tela de Calendário</p>
+<h3 id="93-criar-um-evento-pessoal">9.3 Criar um evento pessoal</h3>
+<ol>
+<li>Abra o calendário.</li>
+<li>Clique em <strong>Criar evento</strong>.</li>
+<li>Informe o <strong>Título</strong>.</li>
+<li>Se desejar, preencha a <strong>Descrição</strong>.</li>
+<li>Selecione uma <strong>Categoria</strong>.</li>
+<li>Informe a <strong>Data</strong>.</li>
+<li>Informe o <strong>Horário</strong>.</li>
+<li>Clique em <strong>Criar evento</strong>.</li>
+</ol>
+<p>As categorias disponíveis são:</p>
+<ul>
+<li>Prova;</li>
+<li>Trabalho;</li>
+<li>Atividade;</li>
+<li>Estudo;</li>
+<li>Pessoal;</li>
+<li>Outro.</li>
+</ul>
+<p>O formulário atual não apresenta seleção de visibilidade ou turma. Os eventos criados pela interface são salvos como pessoais e ficam vinculados ao usuário que os cadastrou.</p>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 213347.png" alt="Figura 10 — Criar evento" /><br />
+Tela de Criar eventos</p>
+<h3 id="94-consultar-a-lista-de-eventos">9.4 Consultar a lista de eventos</h3>
+<ol>
+<li>Na tela do calendário, clique em <strong>Lista de eventos</strong>.</li>
+<li>Consulte os cartões apresentados em ordem de data e horário.</li>
+<li>Cada cartão mostra título, descrição, data, horário, categoria e visibilidade.</li>
+</ol>
+<p>A lista desta página apresenta os eventos criados pelo próprio usuário.</p>
+<p><img loading="lazy" src="./img/Captura de tela 2026-12-14 213501.png" alt="Figura 11 — Lista de eventos" /><br />
+Lista de eventos</p>
+<h3 id="95-editar-um-evento">9.5 Editar um evento</h3>
+<ol>
+<li>Na lista de eventos ou no calendário, selecione um evento criado por você.</li>
+<li>Abra a opção de edição.</li>
+<li>Altere título, descrição, categoria, data ou horário.</li>
+<li>Clique em <strong>Salvar alterações</strong>.</li>
+</ol>
+<p>O sistema permite editar apenas eventos associados ao usuário autenticado.</p>
+<h3 id="96-excluir-um-evento">9.6 Excluir um evento</h3>
+<ol>
+<li>Na lista de eventos, clique no ícone de exclusão ou abra a tela de edição e escolha <strong>Excluir</strong>.</li>
+<li>Confira o título do evento.</li>
+<li>Clique em <strong>Sim, excluir</strong> para confirmar.</li>
+<li>Clique em <strong>Cancelar</strong> para manter o evento.</li>
+</ol>
+<blockquote>
+<p><strong>Atenção:</strong> a exclusão é permanente e remove o evento do calendário e da lista.</p>
+</blockquote>
+<h3 id="97-limites-atuais-dos-eventos">9.7 Limites atuais dos eventos</h3>
+<p>Embora o modelo de dados do projeto possua opções de visibilidade para eventos pessoais, de turma e para todos os alunos, o formulário e a operação de criação presentes nesta versão salvam os eventos como pessoais. Portanto, não utilize o formulário atual esperando publicar um compromisso para uma turma ou para toda a instituição.</p>
+<p>O calendário não envia notificações push ou lembretes automáticos nesta versão. Para acompanhar os prazos, consulte o dashboard e o calendário.</p>
+<hr />
+<h2 id="10-integração-com-o-google-classroom">10. Integração com o Google Classroom</h2>
+<p>A integração com o Google Classroom é complementar. Ela permite que o IntelIF consulte atividades publicadas nas turmas ativas da conta Google autorizada e apresente seus prazos no dashboard e no calendário.</p>
+<h3 id="101-conectar-o-google-classroom">10.1 Conectar o Google Classroom</h3>
+<ol>
+<li>Entre no IntelIF pelo SUAP.</li>
+<li>Abra <strong>Perfil</strong>.</li>
+<li>Localize a seção <strong>Integrações</strong>.</li>
+<li>No cartão do Google Classroom, clique em <strong>Conectar Classroom</strong>.</li>
+<li>O navegador abrirá a página de autenticação do Google.</li>
+<li>Selecione a conta que utiliza no Classroom.</li>
+<li>Revise e autorize as permissões solicitadas.</li>
+<li>Aguarde o retorno ao IntelIF.</li>
+</ol>
+<p>Depois da autorização, o perfil deverá apresentar o status <strong>Conectado</strong>. Durante a conexão inicial, o sistema realiza uma sincronização das atividades disponíveis.</p>
+<img loading="lazy" src="./img/Captura de tela 2026-12-14 213622.png" alt="Figura 12 — Integração com o Google Classroom" />			Tela de perfil sem login com o Google Classroom<br /></p>
+<h3 id="102-o-que-é-sincronizado">10.2 O que é sincronizado</h3>
+<p>A implementação consulta:</p>
+<ul>
+<li>turmas ativas da conta Google;</li>
+<li>atividades publicadas nessas turmas;</li>
+<li>título da atividade;</li>
+<li>data e horário de entrega, quando informados;</li>
+<li>nome da turma;</li>
+<li>endereço da atividade, quando disponibilizado.</li>
+</ul>
+<p>Somente atividades que possuem data de entrega são armazenadas para exibição no calendário.</p>
+<p>A integração é de consulta. O IntelIF não cria, edita, entrega ou altera atividades dentro do Google Classroom.</p>
+<h3 id="103-sincronizar-novamente">10.3 Sincronizar novamente</h3>
+<ol>
+<li>Abra <strong>Perfil</strong>.</li>
+<li>Confira se o Google Classroom aparece como <strong>Conectado</strong>.</li>
+<li>Clique em <strong>Sincronização completa</strong>.</li>
+<li>Aguarde o processamento.</li>
+<li>Volte ao dashboard ou ao calendário para consultar as atividades.</li>
+</ol>
+<p>A sincronização automática realizada no momento da conexão aplica um recorte de data. A opção <strong>Sincronização completa</strong> executa uma consulta sem esse recorte, incluindo atividades antigas que ainda atendam aos critérios de publicação e data de entrega.</p>
+<h3 id="104-abrir-uma-atividade-sincronizada">10.4 Abrir uma atividade sincronizada</h3>
+<ol>
+<li>Abra o dashboard ou o calendário.</li>
+<li>Localize uma atividade identificada como proveniente do Google Classroom.</li>
+<li>Clique no item.</li>
+<li>O endereço da atividade será aberto em outra aba, quando existir um link válido.</li>
+</ol>
+<h3 id="105-desconexão-e-problemas-de-integração">10.5 Desconexão e problemas de integração</h3>
+<p>O status <strong>Conectado</strong> depende da autorização armazenada na sessão atual. Se o acesso ao Google deixar de funcionar, volte ao perfil e realize a conexão novamente.</p>
+<p>Se uma atividade não aparecer:</p>
+<ul>
+<li>confirme se a turma está ativa na conta Google utilizada;</li>
+<li>confira se a atividade foi publicada;</li>
+<li>verifique se existe uma data de entrega;</li>
+<li>tente executar <strong>Sincronização completa</strong>;</li>
+<li>confirme se a conta Google autorizada é a mesma que possui as turmas e atividades.</li>
+</ul>
+<hr />
+<h2 id="11-perfil-do-usuário">11. Perfil do usuário</h2>
+<p>A página <strong>Perfil</strong> reúne informações pessoais, acadêmicas e integrações.</p>
+<h3 id="111-consultar-informações-pessoais">11.1 Consultar informações pessoais</h3>
+<p>Na seção <strong>Informações pessoais</strong>, o sistema apresenta:</p>
+<ul>
+<li>nome completo;</li>
+<li>e-mail;</li>
+<li>foto de perfil.</li>
+</ul>
+<p>Nome e e-mail são obtidos do SUAP e aparecem como campos somente para leitura.</p>
+<h3 id="112-alterar-a-foto-de-perfil">11.2 Alterar a foto de perfil</h3>
+<ol>
+<li>Abra <strong>Perfil</strong>.</li>
+<li>Na seção <strong>Informações pessoais</strong>, clique em <strong>Alterar foto</strong>.</li>
+<li>Selecione uma imagem do computador ou dispositivo.</li>
+<li>Confira o nome do arquivo selecionado.</li>
+<li>Clique em <strong>Salvar foto</strong>.</li>
+</ol>
+<p>Formatos aceitos:</p>
+<ul>
+<li>JPG;</li>
+<li>JPEG;</li>
+<li>PNG.</li>
+</ul>
+<p>O limite da imagem de perfil é de 2 MB. Se a imagem não atender ao formato ou ao tamanho permitido, o formulário apresentará uma mensagem de erro.</p>
+<p>A foto enviada pelo usuário passa a ser utilizada no avatar e na página de perfil, substituindo visualmente a foto obtida do SUAP.</p>
+<h3 id="113-consultar-informações-acadêmicas">11.3 Consultar informações acadêmicas</h3>
+<p>Na seção <strong>Informações acadêmicas</strong>, podem aparecer os dados disponibilizados pelo SUAP:</p>
+<ul>
+<li>matrícula ou código;</li>
+<li>tipo de vínculo;</li>
+<li>curso, quando disponível;</li>
+<li>turma, quando disponível;</li>
+<li>categoria, quando disponível;</li>
+<li>campus.</li>
+</ul>
+<p>Essas informações são apresentadas como somente leitura. Alterações devem ser realizadas no sistema institucional de origem, quando aplicável.</p>
+<h3 id="114-consultar-as-integrações">11.4 Consultar as integrações</h3>
+<p>Na seção <strong>Integrações</strong>, confira o cartão do Google Classroom:</p>
+<ul>
+<li><strong>Conectado:</strong> existe uma autorização Google disponível na sessão atual;</li>
+<li><strong>Não conectado:</strong> ainda é necessário conectar uma conta.</li>
+</ul>
+<p>Quando conectado, o botão <strong>Sincronização completa</strong> permite atualizar as atividades importadas.</p>
+<hr />
+<h2 id="12-sair-do-sistema">12. Sair do sistema</h2>
+<p>Para encerrar o acesso:</p>
+<ol>
+<li>Abra o menu lateral.</li>
+<li>Clique em <strong>Sair</strong>.</li>
+<li>O sistema encerrará a sessão e retornará à página pública.</li>
+</ol>
+<p>Também é possível acessar a opção de saída pelo menu do perfil na barra superior.</p>
+<p>Em computadores compartilhados, sempre encerre a sessão antes de fechar o navegador.</p>
+<hr />
+<h2 id="13-mensagens-e-solução-de-problemas">13. Mensagens e solução de problemas</h2>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Situação</th>
+  <th style="text-align:left">O que significa</th>
+  <th style="text-align:left">O que fazer</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">A sessão expirou ou o acesso foi redirecionado para o login.</td>
+  <td style="text-align:left">O sistema não encontrou uma sessão autenticada válida.</td>
+  <td style="text-align:left">Entre novamente pelo SUAP.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Nenhuma matéria encontrada.</td>
+  <td style="text-align:left">Não há matérias sincronizadas para a conta ou os filtros não encontraram resultados.</td>
+  <td style="text-align:left">Entre novamente pelo SUAP e verifique se a conta possui disciplinas disponíveis.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Professor não informado.</td>
+  <td style="text-align:left">A informação de professor não veio preenchida na resposta acadêmica utilizada.</td>
+  <td style="text-align:left">Consulte os dados da disciplina no SUAP.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Próxima aula não encontrada.</td>
+  <td style="text-align:left">A matéria não possui horário válido registrado ou não há próxima ocorrência calculada.</td>
+  <td style="text-align:left">Confira os horários no SUAP.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Nenhum conteúdo encontrado.</td>
+  <td style="text-align:left">Os filtros não retornaram conteúdo correspondente.</td>
+  <td style="text-align:left">Clique em <strong>Limpar</strong> ou reduza os critérios.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Selecione um arquivo.</td>
+  <td style="text-align:left">O conteúdo foi configurado como arquivo, mas nenhum arquivo foi selecionado.</td>
+  <td style="text-align:left">Escolha um arquivo aceito e tente novamente.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Informe o endereço do link.</td>
+  <td style="text-align:left">O tipo selecionado exige um endereço.</td>
+  <td style="text-align:left">Preencha o campo com uma URL válida.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Escreva o conteúdo da anotação.</td>
+  <td style="text-align:left">O tipo selecionado exige texto.</td>
+  <td style="text-align:left">Digite a anotação antes de salvar.</td>
+</tr>
+<tr>
+  <td style="text-align:left">A foto deve ter no máximo 2 MB.</td>
+  <td style="text-align:left">A imagem de perfil ultrapassou o limite permitido.</td>
+  <td style="text-align:left">Reduza o tamanho da imagem e tente novamente.</td>
+</tr>
+<tr>
+  <td style="text-align:left">O arquivo selecionado não parece ser uma imagem válida.</td>
+  <td style="text-align:left">A extensão não corresponde ao conteúdo real do arquivo.</td>
+  <td style="text-align:left">Escolha uma imagem JPG ou PNG válida.</td>
+</tr>
+<tr>
+  <td style="text-align:left">A atividade do Classroom não aparece.</td>
+  <td style="text-align:left">A atividade pode não estar publicada, não possuir data de entrega ou não pertencer à conta conectada.</td>
+  <td style="text-align:left">Confira o Classroom e execute a sincronização completa.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Não consigo editar ou excluir um evento.</td>
+  <td style="text-align:left">O evento não pertence à conta autenticada ou não está mais disponível.</td>
+  <td style="text-align:left">Confira a conta e atualize a página.</td>
+</tr>
+</tbody>
+</table>
+<h3 id="cuidados-ao-excluir-dados">Cuidados ao excluir dados</h3>
+<ul>
+<li>Excluir um tópico remove também seus conteúdos associados.</li>
+<li>Excluir um conteúdo do tipo arquivo remove o arquivo associado.</li>
+<li>Excluir um evento remove o compromisso permanentemente.</li>
+<li>Antes de confirmar qualquer exclusão, confira o nome do item apresentado na janela.</li>
+</ul>
+<hr />
+<h2 id="14-perguntas-frequentes">14. Perguntas frequentes</h2>
+<h3 id="preciso-criar-uma-conta-no-intelif">Preciso criar uma conta no IntelIF?</h3>
+<p>Não. O acesso principal é realizado com a conta institucional do SUAP. O IntelIF cria ou atualiza o registro local a partir dos dados recebidos na autenticação.</p>
+<h3 id="o-intelif-armazena-minha-senha-do-suap">O IntelIF armazena minha senha do SUAP?</h3>
+<p>O fluxo de autenticação encaminha o usuário ao ambiente do SUAP. A senha é informada no ambiente institucional, não em um formulário local do IntelIF.</p>
+<h3 id="por-que-minhas-matérias-não-aparecem">Por que minhas matérias não aparecem?</h3>
+<p>As matérias são obtidas por integração com o SUAP. Se nenhuma matéria for apresentada, confira se o login foi concluído e se há disciplinas disponíveis para a conta. A integração pode não retornar dados quando não encontra o período acadêmico esperado.</p>
+<h3 id="posso-criar-uma-matéria-manualmente">Posso criar uma matéria manualmente?</h3>
+<p>Nesta versão, não existe uma tela para cadastrar uma matéria do zero. A lista apresenta matérias importadas do SUAP. O usuário pode personalizar a aparência e a descrição pessoal das matérias disponíveis. Equivalente, possui a opção de criar tópicos e adicionar conteúdos dentro das matérias, cobrindo a necessidade da pergunta</p>
+<h3 id="posso-alterar-o-nome-da-matéria-ou-o-professor">Posso alterar o nome da matéria ou o professor?</h3>
+<p>Não. O nome e os professores são dados acadêmicos recebidos do SUAP. A personalização local permite alterar cor, ícone, imagem do ícone e descrição pessoal.</p>
+<h3 id="o-que-significa-o-status-bom-regular-ou-ruim">O que significa o status Bom, Regular ou Ruim?</h3>
+<p>É uma classificação pessoal de acompanhamento. O estudante escolhe o status para indicar como percebe sua situação naquela matéria. Não é uma nota oficial nem uma média calculada pelo IntelIF.</p>
+<h3 id="o-google-classroom-é-obrigatório">O Google Classroom é obrigatório?</h3>
+<p>Não. A integração é opcional. O usuário pode utilizar as funcionalidades locais do IntelIF sem conectar uma conta Google.</p>
+<h3 id="o-intelif-importa-todas-as-atividades-do-classroom">O IntelIF importa todas as atividades do Classroom?</h3>
+<p>A integração consulta atividades publicadas das turmas ativas. Atividades sem data de entrega não são armazenadas para o calendário. A sincronização completa permite consultar também atividades antigas que atendam aos demais critérios.</p>
+<h3 id="posso-criar-eventos-para-minha-turma">Posso criar eventos para minha turma?</h3>
+<p>A interface atual permite criar eventos pessoais. Embora o modelo do projeto preveja eventos de turma e eventos gerais, a criação e o compartilhamento desses eventos ainda não estão disponíveis pelo formulário comum.</p>
+<h3 id="o-sistema-envia-notificações-de-provas-e-trabalhos">O sistema envia notificações de provas e trabalhos?</h3>
+<p>Não há, nesta versão, um serviço de notificações push ou lembretes automáticos. Os compromissos podem ser acompanhados pelo dashboard e pelo calendário.</p>
+<h3 id="posso-criar-listas-de-tarefas-ou-um-quadro-kanban">Posso criar listas de tarefas ou um quadro Kanban?</h3>
+<p>Ainda não. Quadros, listas e tarefas independentes fazem parte do planejamento do IntelIF, mas não possuem telas funcionais no código analisado.</p>
+<h3 id="posso-visualizar-minhas-notas-ou-meu-boletim-do-suap">Posso visualizar minhas notas ou meu boletim do SUAP?</h3>
+<p>Não nesta versão. O código analisado sincroniza dados de identificação e matérias/diários, mas não implementa uma tela de boletim ou consulta de notas e frequência.</p>
+<h3 id="sou-professor-ou-gestor-tenho-uma-área-diferente">Sou professor ou gestor. Tenho uma área diferente?</h3>
+<p>O SUAP fornece o tipo de vínculo do usuário, mas a versão analisada ainda não implementa painéis separados para professor/servidor, gestor, Grêmio ou líder de turma. As páginas autenticadas disponíveis são as mesmas.</p>
+<h3 id="posso-recuperar-a-senha-pelo-intelif">Posso recuperar a senha pelo IntelIF?</h3>
+<p>Não. Como o acesso é feito pelo SUAP, a recuperação da senha institucional deve ser realizada pelos canais oficiais do IFRN.</p>
+<hr />
+<h2 id="15-páginas-e-telas-do-projeto">15. Páginas e telas do projeto</h2>
+<p>Esta seção relaciona as páginas encontradas no código e indica o arquivo responsável por cada tela.</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Nº</th>
+  <th style="text-align:left">Tela</th>
+  <th style="text-align:left">Arquivo do projeto</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">01</td>
+  <td style="text-align:left">Página pública</td>
+  <td style="text-align:left"><code>templates/visitante.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">02</td>
+  <td style="text-align:left">Login via SUAP</td>
+  <td style="text-align:left"><code>templates/usuarios/login.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">03</td>
+  <td style="text-align:left">Estrutura da área autenticada</td>
+  <td style="text-align:left"><code>templates/dashboard_base.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">04</td>
+  <td style="text-align:left">Dashboard</td>
+  <td style="text-align:left"><code>templates/home.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">05</td>
+  <td style="text-align:left">Lista de matérias</td>
+  <td style="text-align:left"><code>templates/materias/lista_materias.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">06</td>
+  <td style="text-align:left">Detalhes da matéria</td>
+  <td style="text-align:left"><code>templates/materias/detalhes_materia.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">07</td>
+  <td style="text-align:left">Modal de personalização da matéria</td>
+  <td style="text-align:left"><code>templates/materias/detalhes_materia.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">08</td>
+  <td style="text-align:left">Modal de criação e edição de tópico</td>
+  <td style="text-align:left"><code>templates/materias/detalhes_materia.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">09</td>
+  <td style="text-align:left">Modal de adição e edição de conteúdo</td>
+  <td style="text-align:left"><code>templates/materias/detalhes_materia.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">10</td>
+  <td style="text-align:left">Cartão de tópico e ações de conteúdo</td>
+  <td style="text-align:left"><code>templates/materias/partials/topico_card.html</code> e <code>templates/materias/partials/conteudo_row.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">11</td>
+  <td style="text-align:left">Calendário</td>
+  <td style="text-align:left"><code>templates/eventos/calendario.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">12</td>
+  <td style="text-align:left">Lista de eventos</td>
+  <td style="text-align:left"><code>templates/eventos/listar_eventos.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">13</td>
+  <td style="text-align:left">Criar evento</td>
+  <td style="text-align:left"><code>templates/eventos/criar_evento.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">14</td>
+  <td style="text-align:left">Editar evento</td>
+  <td style="text-align:left"><code>templates/eventos/editar_evento.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">15</td>
+  <td style="text-align:left">Excluir evento</td>
+  <td style="text-align:left"><code>templates/eventos/excluir_evento.html</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">16</td>
+  <td style="text-align:left">Perfil e integrações</td>
+  <td style="text-align:left"><code>templates/usuarios/perfil.html</code></td>
+</tr>
+</tbody>
+</table>
+<h3 id="rotas-principais">Rotas principais</h3>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Página ou operação</th>
+  <th style="text-align:left">Rota</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">Página pública ou dashboard</td>
+  <td style="text-align:left"><code>/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Tela de login</td>
+  <td style="text-align:left"><code>/usuarios/login/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Iniciar autenticação SUAP</td>
+  <td style="text-align:left"><code>/usuarios/login/suap/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Perfil</td>
+  <td style="text-align:left"><code>/usuarios/perfil/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Conectar Google</td>
+  <td style="text-align:left"><code>/usuarios/google/login/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Sincronizar Classroom</td>
+  <td style="text-align:left"><code>/usuarios/perfil/integracoes/classroom/sincronizar/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Sair</td>
+  <td style="text-align:left"><code>/usuarios/logout/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Lista de matérias</td>
+  <td style="text-align:left"><code>/materias/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Detalhes de uma matéria</td>
+  <td style="text-align:left"><code>/materias/&lt;id&gt;/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Calendário</td>
+  <td style="text-align:left"><code>/eventos/calendario/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Lista de eventos</td>
+  <td style="text-align:left"><code>/eventos/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Criar evento</td>
+  <td style="text-align:left"><code>/eventos/criar/</code></td>
+</tr>
+<tr>
+  <td style="text-align:left">Administração técnica do Django</td>
+  <td style="text-align:left"><code>/admin/</code></td>
+</tr>
+</tbody>
+</table>
+<p>Rotas de callback e operações de edição/exclusão são executadas durante os fluxos e não precisam ser acessadas manualmente. A área <code>/admin/</code> é a interface administrativa padrão do Django e não faz parte da navegação comum do estudante.</p>
+<hr />
+<h2 id="16-funcionalidades-previstas-mas-ainda-não-disponíveis">16. Funcionalidades previstas, mas ainda não disponíveis</h2>
+<p>O planejamento e os requisitos do IntelIF incluem recursos que ainda não foram encontrados como funcionalidades acessíveis na versão do código analisada. Para evitar confusão, os itens abaixo não devem ser tratados como operações disponíveis ao usuário neste momento.</p>
+<table>
+<thead>
+<tr>
+  <th style="text-align:left">Funcionalidade prevista</th>
+  <th style="text-align:left">Situação atual</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td style="text-align:left">Criação de matérias personalizadas do zero</td>
+  <td style="text-align:left">Não implementada; as matérias exibidas são sincronizadas com o SUAP.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Separação visual entre matérias institucionais e matérias pessoais</td>
+  <td style="text-align:left">Não implementada como duas categorias; há matérias sincronizadas do SUAP com personalização local.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Boletim, notas e frequência</td>
+  <td style="text-align:left">Não há tela ou consulta implementada.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Eventos compartilhados com uma turma</td>
+  <td style="text-align:left">O modelo possui opções de visibilidade, mas o formulário e a operação atual salvam eventos como pessoais.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Eventos gerais para todos os alunos</td>
+  <td style="text-align:left">Não disponíveis pela interface comum.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Área específica de professor/servidor</td>
+  <td style="text-align:left">Em desenvolvimento.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Área específica de gestor</td>
+  <td style="text-align:left">Não implementada.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Publicação de comunicados pela gestão</td>
+  <td style="text-align:left">Não implementada.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Publicação de avisos pelo Grêmio</td>
+  <td style="text-align:left">Não implementada.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Permissões específicas para líder de turma</td>
+  <td style="text-align:left">Não implementadas na navegação atual.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Quadros Kanban</td>
+  <td style="text-align:left">Não implementados.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Listas como “A Fazer”, “Fazendo” e “Concluído”</td>
+  <td style="text-align:left">Não implementadas como módulo independente.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Tarefas pessoais independentes</td>
+  <td style="text-align:left">Não implementadas; as atividades do Classroom são importadas para consulta.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Notificações e lembretes automáticos</td>
+  <td style="text-align:left">Não implementados.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Histórico de acesso e painel de auditoria</td>
+  <td style="text-align:left">Não há painel ou histórico disponível ao usuário.</td>
+</tr>
+<tr>
+  <td style="text-align:left">Integração com boletim ou calendário acadêmico completo do SUAP</td>
+  <td style="text-align:left">Não há telas correspondentes nesta versão.</td>
+</tr>
+</tbody>
+</table>
+<p>As funcionalidades poderão ser incorporadas em versões futuras, conforme a evolução dos requisitos e da implementação.</p>
+<p><strong>Equipe do projeto:</strong> Lucas Thierry Araújo Vicente e Matheus Fabrício de Souza.<br />
+<strong>Orientadora:</strong> Fernanda Lígia Rodrigues Lopes</p>
+<p><strong>IntelIF — Sistema Web para Organização e Acompanhamento da Rotina Acadêmica.</strong></p>
+</article>
+    <div class="footer-note">IntelIF — Sistema Web para Organização e Acompanhamento da Rotina Acadêmica</div>
+  </main>
+</div>
+<script>
+const button = document.getElementById('menuButton');
+const sidebar = document.getElementById('sidebar');
+button.addEventListener('click', () => sidebar.classList.toggle('open'));
+document.querySelectorAll('.toc a').forEach(link => link.addEventListener('click', () => sidebar.classList.remove('open')));
+</script>
+</body>
+</html>
