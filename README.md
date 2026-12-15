@@ -26,9 +26,9 @@ Este projeto foi idealizado como parte de um trabalho acadêmico, com foco em cr
 
 ## Documentação
 
-[Página de documentação](https://matheusfabsouza.github.io/IntelIF/) - página inicial da documentação do projeto.
-[Manual do Usuário](https://matheusfabsouza.github.io/IntelIF/manual_usuario.html) - orientações para utilizar o sistema.
-[Manual Técnico](https://matheusfabsouza.github.io/IntelIF/manual_tecnico.html) - orientações para instalação, configuração e informações sobre a estrutura do projeto.
+- [Página de documentação](https://matheusfabsouza.github.io/IntelIF/) - página inicial da documentação do projeto.
+- [Manual do Usuário](https://matheusfabsouza.github.io/IntelIF/manual_usuario.html) - orientações para utilizar o sistema.
+- [Manual Técnico](https://matheusfabsouza.github.io/IntelIF/manual_tecnico.html) - orientações para instalação, configuração e informações sobre a estrutura do projeto.
 
 ## Como Executar o Projeto
 Siga as instruções abaixo para configurar o ambiente do projeto após clonar o repositório.
